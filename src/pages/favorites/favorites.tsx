@@ -1,16 +1,12 @@
 import { Offer } from '../../types/offer';
 import { OfferCard } from '../../components/offer-card/offer-card';
 import { useAppSelector } from '../../hooks';
-import { selectOffers } from '../../store/selectors';
+import { selectFavoriteOffers } from '../../store/selectors';
 import { Header } from '../../components/header/header';
 import { useMemo } from 'react';
 
 export const FavoritesPage = () => {
-  const offers = useAppSelector(selectOffers);
-  const favoriteOffers = useMemo(
-    () => offers.filter((offer) => offer.isFavorite),
-    [offers]
-  );
+  const favoriteOffers = useAppSelector(selectFavoriteOffers);
 
   const offersByCity = useMemo(
     () =>

@@ -19,6 +19,8 @@ export type OffersState = {
   isOfferDataLoading: boolean;
   nearbyOffers: Offer[];
   isNearbyOffersDataLoading: boolean;
+  favoriteOffers: Offer[];
+  isFavoriteOffersDataLoading: boolean;
 };
 
 export type UserState = {

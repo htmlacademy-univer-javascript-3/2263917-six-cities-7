@@ -42,3 +42,15 @@ export const setReviewsDataLoadingStatus = createAction<boolean>(
 );
 
 export const addReview = createAction<Review>('data/addReview');
+
+export const fillFavoriteOffers = createAction<Offer[]>(
+  'offers/fillFavoriteOffers'
+);
+
+export const setFavoriteOffersDataLoadingStatus = createAction<boolean>(
+  'offers/setFavoriteOffersDataLoadingStatus'
+);
+
+export const updateFavoriteOffer = createAction<Offer>(
+  'offers/updateFavoriteOffer'
+);

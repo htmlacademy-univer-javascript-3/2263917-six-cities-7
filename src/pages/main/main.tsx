@@ -15,6 +15,7 @@ import {
   selectSortedOffers,
 } from '../../store/selectors';
 import { SortType } from '../../utils/sort-offers';
+import { EmptyMain } from '../../components/empty-main/empty-main';
 
 export const MainPage = () => {
   const dispatch = useAppDispatch();
@@ -27,6 +28,50 @@ export const MainPage = () => {
   const sortedOffers = useAppSelector((state) =>
     selectSortedOffers(state, sortType)
   );
+
+  const renderCitiesContent = () => {
+    if (!isOffersDataLoading && filteredOffers.length === 0) {
+      return (
+        <div className="cities__places-container cities__places-container--empty container">
+          <EmptyMain />
+          <div className="cities__right-section" />
+        </div>
+      );
+    }
+
+    return (
+      <div className="cities__places-container container">
+        <section className="cities__places places">
+          <h2 className="visually-hidden">Places</h2>
+          <b className="places__found">
+            {filteredOffers.length} places to stay in {activeCity}
+          </b>
+          <SortOptions
+            activeSortType={sortType}
+            onSortTypeChange={setSortType}
+          />
+          {isOffersDataLoading ? (
+            <Spinner />
+          ) : (
+            <OfferList
+              offers={sortedOffers}
+              activeOfferId={activeOfferId}
+              onOfferHover={setActiveOfferId}
+            />
+          )}
+        </section>
+        <div className="cities__right-section">
+          {activeCityData && (
+            <Map
+              city={activeCityData}
+              offers={filteredOffers}
+              activeOfferId={activeOfferId}
+            />
+          )}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="page page--gray page--main">
@@ -42,34 +87,7 @@ export const MainPage = () => {
           </section>
         </div>
         <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">{filteredOffers.length} places to stay in {activeCity}</b>
-              <SortOptions
-                activeSortType={sortType}
-                onSortTypeChange={setSortType}
-              />
-              {isOffersDataLoading ? (
-                <Spinner />
-              ) : (
-                <OfferList
-                  offers={sortedOffers}
-                  activeOfferId={activeOfferId}
-                  onOfferHover={setActiveOfferId}
-                />
-              )}
-            </section>
-            <div className="cities__right-section">
-              {activeCityData && (
-                <Map
-                  city={activeCityData}
-                  offers={filteredOffers}
-                  activeOfferId={activeOfferId}
-                />
-              )}
-            </div>
-          </div>
+          {renderCitiesContent()}
         </div>
       </main>
     </div>
