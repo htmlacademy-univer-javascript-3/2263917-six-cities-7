@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { AppRoute } from '../../const/routes';
 import { getOfferRoute } from '../../const/routes';
 import { Offer } from '../../types/offer';
+import { memo } from 'react';
 
 type OfferCardVariant = 'cities' | 'near-places';
 
@@ -9,15 +10,14 @@ type OfferCardProps = {
   offer: Offer;
   variant?: OfferCardVariant;
   isActive?: boolean;
-  onMouseEnter?: () => void;
-  onMouseLeave?: () => void;
+  onOfferHover?: (id: string | null) => void;
 };
 
-export const OfferCard = ({ offer, variant = 'cities', isActive, onMouseEnter, onMouseLeave }: OfferCardProps) => (
+export const OfferCard = memo(({ offer, variant = 'cities', isActive, onOfferHover }: OfferCardProps) => (
   <article
     className={`${variant}__card place-card${isActive ? ' place-card--active' : ''}`}
-    onMouseEnter={onMouseEnter}
-    onMouseLeave={onMouseLeave}
+    onMouseEnter={() => onOfferHover?.(offer.id)}
+    onMouseLeave={() => onOfferHover?.(null)}
   >
     {offer.isPremium && (
       <div className="place-card__mark">
@@ -71,4 +71,6 @@ export const OfferCard = ({ offer, variant = 'cities', isActive, onMouseEnter, o
       <p className="place-card__type">{offer.type}</p>
     </div>
   </article>
-);
+));
+
+OfferCard.displayName = 'OfferCard';

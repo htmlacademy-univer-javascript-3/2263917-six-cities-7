@@ -3,21 +3,28 @@ import { OfferCard } from '../../components/offer-card/offer-card';
 import { useAppSelector } from '../../hooks';
 import { selectOffers } from '../../store/selectors';
 import { Header } from '../../components/header/header';
+import { useMemo } from 'react';
 
 export const FavoritesPage = () => {
   const offers = useAppSelector(selectOffers);
-  const favoriteOffers = offers.filter((offer) => offer.isFavorite);
+  const favoriteOffers = useMemo(
+    () => offers.filter((offer) => offer.isFavorite),
+    [offers]
+  );
 
-  const offersByCity = favoriteOffers.reduce<Record<string, Offer[]>>(
-    (acc, offer) => {
-      const city = offer.city.name;
-      if (!acc[city]) {
-        acc[city] = [];
-      }
-      acc[city].push(offer);
-      return acc;
-    },
-    {}
+  const offersByCity = useMemo(
+    () =>
+      favoriteOffers.reduce<Record<string, Offer[]>>((acc, offer) => {
+        const city = offer.city.name;
+
+        if (!acc[city]) {
+          acc[city] = [];
+        }
+
+        acc[city].push(offer);
+        return acc;
+      }, {}),
+    [favoriteOffers]
   );
 
   return (

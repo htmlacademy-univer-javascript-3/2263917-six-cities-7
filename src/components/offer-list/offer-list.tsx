@@ -18,8 +18,7 @@ export const OfferList = ({ offers, variant = 'cities', activeOfferId, onOfferHo
         offer={offer}
         variant={variant}
         isActive={offer.id === activeOfferId}
-        onMouseEnter={() => onOfferHover?.(offer.id)}
-        onMouseLeave={() => onOfferHover?.(null)}
+        onOfferHover={onOfferHover}
       />
     ))}
   </div>

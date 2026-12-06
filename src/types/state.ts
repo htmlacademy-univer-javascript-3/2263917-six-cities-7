@@ -11,16 +11,22 @@ export enum AuthorizationStatus {
   Unknown = 'UNKNOWN',
 }
 
-export type AppState = {
+export type OffersState = {
   activeCity: string;
   offers: Offer[];
   isOffersDataLoading: boolean;
-  authorizationStatus: AuthorizationStatus;
-  userEmail: string | null;
   offerDetails: OfferDetails | null;
   isOfferDataLoading: boolean;
   nearbyOffers: Offer[];
   isNearbyOffersDataLoading: boolean;
+};
+
+export type UserState = {
+  authorizationStatus: AuthorizationStatus;
+  userEmail: string | null;
+};
+
+export type ReviewsState = {
   reviews: Review[];
   isReviewsDataLoading: boolean;
 };
