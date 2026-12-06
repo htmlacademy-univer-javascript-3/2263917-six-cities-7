@@ -1,10 +1,11 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { changeCity, fillOffers } from './action';
+import { changeCity, fillOffers, setOffersDataLoadingStatus } from './action';
 import { AppState } from '../types/state';
 
 const initialState: AppState = {
   activeCity: 'Paris',
   offers: [],
+  isOffersDataLoading: true,
 };
 
 const reducer = createReducer(initialState, (builder) => {
@@ -14,6 +15,9 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(fillOffers, (state, action) => {
       state.offers = action.payload;
+    })
+    .addCase(setOffersDataLoadingStatus, (state, action) => {
+      state.isOffersDataLoading = action.payload;
     });
 });
 

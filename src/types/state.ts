@@ -7,4 +7,5 @@ export type AppDispatch = typeof store.dispatch;
 export type AppState = {
   activeCity: string;
   offers: Offer[];
+  isOffersDataLoading: boolean;
 };

@@ -1,11 +1,10 @@
 import { Offer } from '../../types/offer';
 import { OfferCard } from '../../components/offer-card/offer-card';
+import { useAppSelector } from '../../hooks';
+import { selectOffers } from '../../store/selectors';
 
-type FavoritesPageProps = {
-  offers: Offer[];
-};
-
-export const FavoritesPage = ({ offers }: FavoritesPageProps) => {
+export const FavoritesPage = () => {
+  const offers = useAppSelector(selectOffers);
   const favoriteOffers = offers.filter((offer) => offer.isFavorite);
 
   const offersByCity = favoriteOffers.reduce<Record<string, Offer[]>>(
