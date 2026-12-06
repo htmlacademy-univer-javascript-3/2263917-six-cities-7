@@ -1,11 +1,13 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { changeCity, fillOffers, setOffersDataLoadingStatus } from './action';
-import { AppState } from '../types/state';
+import { changeCity, fillOffers, setAuthorizationStatus, setOffersDataLoadingStatus, setUserEmail } from './action';
+import { AppState, AuthorizationStatus } from '../types/state';
 
 const initialState: AppState = {
   activeCity: 'Paris',
   offers: [],
   isOffersDataLoading: true,
+  authorizationStatus: AuthorizationStatus.Unknown,
+  userEmail: null,
 };
 
 const reducer = createReducer(initialState, (builder) => {
@@ -18,6 +20,12 @@ const reducer = createReducer(initialState, (builder) => {
     })
     .addCase(setOffersDataLoadingStatus, (state, action) => {
       state.isOffersDataLoading = action.payload;
+    })
+    .addCase(setAuthorizationStatus, (state, action) => {
+      state.authorizationStatus = action.payload;
+    })
+    .addCase(setUserEmail, (state, action) => {
+      state.userEmail = action.payload;
     });
 });
 

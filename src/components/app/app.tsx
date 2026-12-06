@@ -10,7 +10,8 @@ import { Offer } from '../../types/offer';
 import { Review } from '../../types/review';
 import { useEffect } from 'react';
 import { useAppDispatch } from '../../hooks';
-import { fetchOffersAction } from '../../store/api-actions';
+import { checkAuthAction, fetchOffersAction } from '../../store/api-actions';
+import { PublicRoute } from '../public-route/public-route';
 
 type AppProps = {
   reviews: Review[];
@@ -22,17 +23,25 @@ export const App = ({ reviews, nearbyOffers }: AppProps) => {
 
   useEffect(() => {
     dispatch(fetchOffersAction());
+    dispatch(checkAuthAction());
   }, [dispatch]);
 
   return (
     <BrowserRouter>
       <Routes>
         <Route path={AppRoute.Main} element={<MainPage />} />
-        <Route path={AppRoute.Login} element={<LoginPage />} />
+        <Route
+          path={AppRoute.Login}
+          element={
+            <PublicRoute>
+              <LoginPage />
+            </PublicRoute>
+          }
+        />
         <Route
           path={AppRoute.Favorites}
           element={
-            <PrivateRoute isAuthorized>
+            <PrivateRoute>
               <FavoritesPage />
             </PrivateRoute>
           }
