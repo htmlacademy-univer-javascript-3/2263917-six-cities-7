@@ -1,5 +1,6 @@
 import { store } from '../store';
-import { Offer } from './offer';
+import { Offer, OfferDetails } from './offer';
+import { Review } from './review';
 
 export type State = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
@@ -16,4 +17,10 @@ export type AppState = {
   isOffersDataLoading: boolean;
   authorizationStatus: AuthorizationStatus;
   userEmail: string | null;
+  offerDetails: OfferDetails | null;
+  isOfferDataLoading: boolean;
+  nearbyOffers: Offer[];
+  isNearbyOffersDataLoading: boolean;
+  reviews: Review[];
+  isReviewsDataLoading: boolean;
 };

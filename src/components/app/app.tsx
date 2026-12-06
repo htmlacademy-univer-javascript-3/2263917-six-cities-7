@@ -6,19 +6,12 @@ import { NotFoundPage } from '../../pages/not-found/not-found';
 import { OfferPage } from '../../pages/offer/offer';
 import { PrivateRoute } from '../private-route/private-route';
 import { AppRoute } from '../../const/routes';
-import { Offer } from '../../types/offer';
-import { Review } from '../../types/review';
 import { useEffect } from 'react';
 import { useAppDispatch } from '../../hooks';
 import { checkAuthAction, fetchOffersAction } from '../../store/api-actions';
 import { PublicRoute } from '../public-route/public-route';
 
-type AppProps = {
-  reviews: Review[];
-  nearbyOffers: Offer[];
-};
-
-export const App = ({ reviews, nearbyOffers }: AppProps) => {
+export const App = () => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
@@ -46,7 +39,7 @@ export const App = ({ reviews, nearbyOffers }: AppProps) => {
             </PrivateRoute>
           }
         />
-        <Route path={AppRoute.Offer} element={<OfferPage reviews={reviews} nearbyOffers={nearbyOffers} />} />
+        <Route path={AppRoute.Offer} element={<OfferPage />} />
         <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>

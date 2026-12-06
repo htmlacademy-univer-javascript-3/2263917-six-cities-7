@@ -3,8 +3,14 @@ export type Review = {
   user: {
     name: string;
     avatarUrl: string;
+    isPro: boolean;
   };
   rating: number;
   comment: string;
   date: string;
+};
+
+export type ReviewData = {
+  comment: string;
+  rating: number;
 };
