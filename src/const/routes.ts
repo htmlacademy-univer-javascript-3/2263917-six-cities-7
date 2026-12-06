@@ -7,3 +7,7 @@ export const AppRoute = {
 } as const;
 
 export const getOfferRoute = (id: string) => `/offer/${id}`;
+
+export enum APIRoute {
+  Offers = '/offers',
+}
