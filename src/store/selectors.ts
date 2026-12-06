@@ -41,3 +41,6 @@ export const selectSortedOffers = createSelector(
   ],
   (offers, sortType) => sortOffers(offers, sortType)
 );
+
+export const selectFavoriteOffers = (state: State) =>
+  state.offers.favoriteOffers;

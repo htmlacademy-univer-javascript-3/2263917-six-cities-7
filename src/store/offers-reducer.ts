@@ -7,6 +7,9 @@ import {
   setOfferDataLoadingStatus,
   fillNearbyOffers,
   setNearbyOffersDataLoadingStatus,
+  fillFavoriteOffers,
+  setFavoriteOffersDataLoadingStatus,
+  updateFavoriteOffer,
 } from './action';
 import { OffersState } from '../types/state';
 
@@ -18,6 +21,8 @@ const initialState: OffersState = {
   isOfferDataLoading: false,
   nearbyOffers: [],
   isNearbyOffersDataLoading: false,
+  favoriteOffers: [],
+  isFavoriteOffersDataLoading: false,
 };
 
 const offersReducer = createReducer(initialState, (builder) => {
@@ -42,6 +47,27 @@ const offersReducer = createReducer(initialState, (builder) => {
     })
     .addCase(setNearbyOffersDataLoadingStatus, (state, action) => {
       state.isNearbyOffersDataLoading = action.payload;
+    })
+    .addCase(fillFavoriteOffers, (state, action) => {
+      state.favoriteOffers = action.payload;
+    })
+    .addCase(setFavoriteOffersDataLoadingStatus, (state, action) => {
+      state.isFavoriteOffersDataLoading = action.payload;
+    })
+    .addCase(updateFavoriteOffer, (state, action) => {
+      const updatedOffer = action.payload;
+
+      state.offers = state.offers.map((offer) =>
+        offer.id === updatedOffer.id ? updatedOffer : offer
+      );
+
+      state.nearbyOffers = state.nearbyOffers.map((offer) =>
+        offer.id === updatedOffer.id ? updatedOffer : offer
+      );
+
+      if (state.offerDetails?.id === updatedOffer.id) {
+        state.offerDetails.isFavorite = updatedOffer.isFavorite;
+      }
     });
 });
 

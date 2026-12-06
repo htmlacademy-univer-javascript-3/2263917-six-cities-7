@@ -2,7 +2,7 @@ import axios, { AxiosInstance } from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { AppDispatch, State } from '../types/state';
 import { Offer, OfferDetails } from '../types/offer';
-import { addReview, fillNearbyOffers, fillOfferDetails, fillOffers, setNearbyOffersDataLoadingStatus, setOfferDataLoadingStatus, setOffersDataLoadingStatus } from './action';
+import { addReview, fillNearbyOffers, fillOfferDetails, fillOffers, setNearbyOffersDataLoadingStatus, setOfferDataLoadingStatus, setOffersDataLoadingStatus, fillFavoriteOffers, setFavoriteOffersDataLoadingStatus, updateFavoriteOffer } from './action';
 import { APIRoute } from '../const/routes';
 import { AuthInfo } from '../types/user';
 import { AuthorizationStatus } from '../types/state';
@@ -30,6 +30,48 @@ export const fetchOffersAction = createAsyncThunk<void, undefined, {
   },
 );
 
+export const fetchFavoriteOffersAction = createAsyncThunk<
+  void,
+  undefined,
+  {
+    dispatch: AppDispatch;
+    state: State;
+    extra: AxiosInstance;
+  }
+>(
+  'data/fetchFavoriteOffers',
+  async (_arg, { dispatch, extra: api }) => {
+    dispatch(setFavoriteOffersDataLoadingStatus(true));
+
+    try {
+      const { data } = await api.get<Offer[]>(APIRoute.Favorite);
+      dispatch(fillFavoriteOffers(data));
+    } finally {
+      dispatch(setFavoriteOffersDataLoadingStatus(false));
+    }
+  }
+);
+
+export const toggleFavoriteAction = createAsyncThunk<
+  void,
+  { offerId: string; status: number },
+  {
+    dispatch: AppDispatch;
+    state: State;
+    extra: AxiosInstance;
+  }
+>(
+  'data/toggleFavorite',
+  async ({ offerId, status }, { dispatch, extra: api }) => {
+    const { data } = await api.post<Offer>(
+      `${APIRoute.Favorite}/${offerId}/${status}`
+    );
+
+    dispatch(updateFavoriteOffer(data));
+    dispatch(fetchFavoriteOffersAction());
+  }
+);
+
 export const checkAuthAction = createAsyncThunk<void, undefined, {
   dispatch: AppDispatch;
   state: State;
@@ -42,6 +84,7 @@ export const checkAuthAction = createAsyncThunk<void, undefined, {
 
       dispatch(setAuthorizationStatus(AuthorizationStatus.Auth));
       dispatch(setUserEmail(data.email));
+      dispatch(fetchFavoriteOffersAction());
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
@@ -72,6 +115,7 @@ export const loginAction = createAsyncThunk<void, {
     saveToken(data.token);
     dispatch(setAuthorizationStatus(AuthorizationStatus.Auth));
     dispatch(setUserEmail(data.email));
+    dispatch(fetchFavoriteOffersAction());
   },
 );
 

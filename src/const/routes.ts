@@ -12,4 +12,5 @@ export enum APIRoute {
   Offers = '/offers',
   Login = '/login',
   Comments = '/comments',
+  Favorite = '/favorite',
 }
