@@ -10,13 +10,25 @@ const defaultCustomIcon = new Icon({
   iconAnchor: [20, 40],
 });
 
+const activeCustomIcon = new Icon({
+  iconUrl: 'img/pin-active.svg',
+  iconSize: [40, 40],
+  iconAnchor: [20, 40],
+});
+
 type MapProps = {
   city: City;
   offers: Offer[];
+  activeOfferId?: string | null;
   className?: string;
 };
 
-export const Map = ({ city, offers, className = 'cities__map map' }: MapProps) => {
+export const Map = ({
+  city,
+  offers,
+  activeOfferId,
+  className = 'cities__map map',
+}: MapProps) => {
   const mapRef = useRef(null);
   const map = useMap(mapRef, city);
 
@@ -30,14 +42,18 @@ export const Map = ({ city, offers, className = 'cities__map map' }: MapProps) =
           lng: offer.location.longitude,
         });
 
-        marker.setIcon(defaultCustomIcon).addTo(markerLayer);
+        const icon = offer.id === activeOfferId
+          ? activeCustomIcon
+          : defaultCustomIcon;
+
+        marker.setIcon(icon).addTo(markerLayer);
       });
 
       return () => {
         map.removeLayer(markerLayer);
       };
     }
-  }, [map, offers]);
+  }, [map, offers, activeOfferId]);
 
   useEffect(() => {
     if (map) {
