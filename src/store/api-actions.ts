@@ -1,15 +1,16 @@
 import axios, { AxiosInstance } from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { AppDispatch, State } from '../types/state';
-import { Offer } from '../types/offer';
-import { fillOffers, setOffersDataLoadingStatus } from './action';
+import { Offer, OfferDetails } from '../types/offer';
+import { addReview, fillNearbyOffers, fillOfferDetails, fillOffers, setNearbyOffersDataLoadingStatus, setOfferDataLoadingStatus, setOffersDataLoadingStatus } from './action';
 import { APIRoute } from '../const/routes';
 import { AuthInfo } from '../types/user';
 import { AuthorizationStatus } from '../types/state';
 import { setAuthorizationStatus, setUserEmail } from './action';
 import { saveToken } from '../services/token';
 import { dropToken } from '../services/token';
-
+import { Review, ReviewData } from '../types/review';
+import { fillReviews, setReviewsDataLoadingStatus } from './action';
 
 export const fetchOffersAction = createAsyncThunk<void, undefined, {
   dispatch: AppDispatch;
@@ -79,3 +80,90 @@ export const logoutAction = () => (dispatch: AppDispatch) => {
   dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
   dispatch(setUserEmail(null));
 };
+
+export const fetchOfferAction = createAsyncThunk<OfferDetails, string, {
+  dispatch: AppDispatch;
+  state: State;
+  extra: AxiosInstance;
+}>(
+  'data/fetchOffer',
+  async (offerId, { dispatch, extra: api }) => {
+    dispatch(setOfferDataLoadingStatus(true));
+
+    try {
+      const { data } = await api.get<OfferDetails>(
+        `${APIRoute.Offers}/${offerId}`
+      );
+
+      dispatch(fillOfferDetails(data));
+
+      return data;
+    } finally {
+      dispatch(setOfferDataLoadingStatus(false));
+    }
+  }
+);
+
+export const fetchNearbyOffersAction = createAsyncThunk<void, string, {
+  dispatch: AppDispatch;
+  state: State;
+  extra: AxiosInstance;
+}>(
+  'data/fetchNearbyOffers',
+  async (offerId, { dispatch, extra: api }) => {
+    dispatch(setNearbyOffersDataLoadingStatus(true));
+
+    try {
+      const { data } = await api.get<Offer[]>(
+        `${APIRoute.Offers}/${offerId}/nearby`
+      );
+
+      dispatch(fillNearbyOffers(data));
+    } finally {
+      dispatch(setNearbyOffersDataLoadingStatus(false));
+    }
+  }
+);
+
+export const fetchReviewsAction = createAsyncThunk<void, string, {
+  dispatch: AppDispatch;
+  state: State;
+  extra: AxiosInstance;
+}>(
+  'data/fetchReviews',
+  async (offerId, { dispatch, extra: api }) => {
+    dispatch(setReviewsDataLoadingStatus(true));
+
+    try {
+      const { data } = await api.get<Review[]>(
+        `${APIRoute.Comments}/${offerId}`
+      );
+
+      dispatch(fillReviews(data));
+    } finally {
+      dispatch(setReviewsDataLoadingStatus(false));
+    }
+  }
+);
+
+export const postReviewAction = createAsyncThunk<
+  Review,
+  { offerId: string; reviewData: ReviewData },
+  {
+    dispatch: AppDispatch;
+    state: State;
+    extra: AxiosInstance;
+  }
+>(
+  'data/postReview',
+  async ({ offerId, reviewData }, { dispatch, extra: api }) => {
+    const { data } = await api.post<Review>(
+      `${APIRoute.Comments}/${offerId}`,
+      reviewData
+    );
+
+    dispatch(addReview(data));
+
+    return data;
+  }
+);

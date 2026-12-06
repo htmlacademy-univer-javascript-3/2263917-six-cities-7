@@ -1,5 +1,8 @@
-import { ChangeEvent, Fragment, useState } from 'react';
+import { ChangeEvent, FormEvent, Fragment, useState } from 'react';
 import { REVIEW_MAX_LENGTH, REVIEW_MIN_LENGTH, RATING_VALUES } from '../../const/const';
+import { useParams } from 'react-router-dom';
+import { useAppDispatch } from '../../hooks';
+import { postReviewAction } from '../../store/api-actions';
 
 type ReviewFormData = {
   rating: number;
@@ -7,6 +10,9 @@ type ReviewFormData = {
 };
 
 export const ReviewForm = () => {
+  const { id } = useParams();
+  const dispatch = useAppDispatch();
+
   const [formData, setFormData] = useState<ReviewFormData>({
     rating: 0,
     comment: '',
@@ -25,8 +31,28 @@ export const ReviewForm = () => {
     formData.comment.trim().length >= REVIEW_MIN_LENGTH &&
     formData.comment.trim().length <= REVIEW_MAX_LENGTH;
 
+  const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
+    evt.preventDefault();
+
+    if (!id || !isValid) {
+      return;
+    }
+
+    await dispatch(
+      postReviewAction({
+        offerId: id,
+        reviewData: formData,
+      })
+    ).unwrap();
+
+    setFormData({
+      rating: 0,
+      comment: '',
+    });
+  };
+
   return (
-    <form className="reviews__form form" action="#" method="post">
+    <form className="reviews__form form" onSubmit={(evt) => void handleSubmit(evt)}>
       <label className="reviews__label form__label" htmlFor="comment">
         Your comment
       </label>
