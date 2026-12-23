@@ -20,7 +20,6 @@ import {
 } from '../../store/selectors';
 import { Spinner } from '../../components/spinner/spinner';
 import { AuthorizationStatus } from '../../types/state';
-import { isAxiosError } from 'axios';
 
 export const OfferPage = () => {
   const { id } = useParams();
@@ -37,7 +36,7 @@ export const OfferPage = () => {
       dispatch(fetchOfferAction(id))
         .unwrap()
         .catch((error: unknown) => {
-          if (isAxiosError(error) && error.response?.status === 404) {
+          if (error === 404) {
             navigate('/404');
           }
         });

@@ -60,3 +60,50 @@ test('OfferCard should render offer information', async ({ page }) => {
   await expect(card.locator('.place-card__stars span').first())
     .toHaveAttribute('style', 'width: 90%;');
 });
+
+const mountOfferCard = async (
+  page: import('@playwright/test').Page
+) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.waitForLoadState('domcontentloaded');
+
+  await page.evaluate(async (offerData) => {
+    const { mountOfferCardTestApp } = await import(
+      '/tests/fixtures/offer-card-test-app.tsx'
+    );
+
+    const container = document.createElement('div');
+    container.id = 'offer-card-test-root';
+    document.body.append(container);
+
+    mountOfferCardTestApp(container, offerData);
+  }, offer);
+};
+
+test('OfferCard should activate when mouse enters the card', async ({ page }) => {
+  await mountOfferCard(page);
+
+  const root = page.locator('#offer-card-test-root');
+  const card = root.locator('.place-card');
+
+  await card.hover();
+
+  await expect(root.getByTestId('active-offer')).toHaveText('offer-card-1');
+  await expect(card).toHaveClass(/place-card--active/);
+});
+
+test('OfferCard should deactivate when mouse leaves the card', async ({ page }) => {
+  await mountOfferCard(page);
+
+  const root = page.locator('#offer-card-test-root');
+  const card = root.locator('.place-card');
+
+  await card.hover();
+
+  await expect(root.getByTestId('active-offer')).toHaveText('offer-card-1');
+
+  await page.mouse.move(10, 10);
+
+  await expect(root.getByTestId('active-offer')).toHaveText('none');
+  await expect(card).not.toHaveClass(/place-card--active/);
+});

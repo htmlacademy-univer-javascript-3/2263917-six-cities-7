@@ -391,4 +391,35 @@ test.describe('Async actions', () => {
     expect(result.authorizationStatus).toBe('NO_AUTH');
     expect(result.userEmail).toBe(null);
   });
+
+  test('fetchOfferAction returns 404 when offer is not found', async ({ page }) => {
+    await page.route('**/offers/offer-1', async (route) => {
+        await route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'Not Found' }),
+        });
+    });
+
+    await page.goto('/');
+
+    const result = await page.evaluate(async () => {
+        const [{ fetchOfferAction }, { store }] = await Promise.all([
+        import('/src/store/api-actions.ts'),
+        import('/src/store/index.ts'),
+        ]);
+
+        const actionResult = await store.dispatch(fetchOfferAction('offer-1'));
+
+        return {
+        isRejected: fetchOfferAction.rejected.match(actionResult),
+        payload: actionResult.payload,
+        isLoading: store.getState().offers.isOfferDataLoading,
+        };
+    });
+
+    expect(result.isRejected).toBe(true);
+    expect(result.payload).toBe(404);
+    expect(result.isLoading).toBe(false);
+    });
 });
