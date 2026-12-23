@@ -1,0 +1,62 @@
+import { test, expect } from '@playwright/test';
+
+const offer = {
+  id: 'offer-card-1',
+  title: 'Beautiful apartment',
+  type: 'apartment',
+  price: 150,
+  city: {
+    name: 'Paris',
+    location: {
+      latitude: 48.8566,
+      longitude: 2.3522,
+      zoom: 13,
+    },
+  },
+  location: {
+    latitude: 48.8566,
+    longitude: 2.3522,
+    zoom: 16,
+  },
+  isFavorite: false,
+  isPremium: true,
+  rating: 4.5,
+  previewImage: 'img/beautiful-apartment.jpg',
+};
+
+test('OfferCard should render offer information', async ({ page }) => {
+  await page.route('**/login', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({}),
+    });
+  });
+
+  await page.route('**/offers', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([offer]),
+    });
+  });
+
+  await page.goto('/');
+
+  const card = page.locator('.cities__card');
+
+  await expect(card).toBeVisible();
+  await expect(card.locator('.place-card__name')).toHaveText(
+    'Beautiful apartment'
+  );
+  await expect(card.locator('.place-card__price-value')).toHaveText('€150');
+  await expect(card.locator('.place-card__type')).toHaveText('apartment');
+
+  await expect(card.locator('.place-card__mark')).toContainText('Premium');
+
+  await expect(card.getByRole('img', { name: 'Place image' }))
+    .toHaveAttribute('src', 'img/beautiful-apartment.jpg');
+
+  await expect(card.locator('.place-card__stars span').first())
+    .toHaveAttribute('style', 'width: 90%;');
+});
