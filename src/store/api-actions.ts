@@ -125,13 +125,18 @@ export const logoutAction = () => (dispatch: AppDispatch) => {
   dispatch(setUserEmail(null));
 };
 
-export const fetchOfferAction = createAsyncThunk<OfferDetails, string, {
-  dispatch: AppDispatch;
-  state: State;
-  extra: AxiosInstance;
-}>(
+export const fetchOfferAction = createAsyncThunk<
+  OfferDetails,
+  string,
+  {
+    dispatch: AppDispatch;
+    state: State;
+    extra: AxiosInstance;
+    rejectValue: number;
+  }
+>(
   'data/fetchOffer',
-  async (offerId, { dispatch, extra: api }) => {
+  async (offerId, { dispatch, extra: api, rejectWithValue }) => {
     dispatch(setOfferDataLoadingStatus(true));
 
     try {
@@ -142,6 +147,12 @@ export const fetchOfferAction = createAsyncThunk<OfferDetails, string, {
       dispatch(fillOfferDetails(data));
 
       return data;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response) {
+        return rejectWithValue(error.response.status);
+      }
+
+      throw error;
     } finally {
       dispatch(setOfferDataLoadingStatus(false));
     }
