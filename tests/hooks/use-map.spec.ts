@@ -1,64 +1,65 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
+const mockMainPage = async (page: Page) => {
+  await page.route('https://basemaps.cartocdn.com/**', (route) => route.abort());
+
+  await page.route('**/login', (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({}),
+    })
+  );
+
+  await page.route('**/offers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    })
+  );
+};
+
+test('useMap initializes Leaflet map container on MainPage', async ({ page }) => {
+  await mockMainPage(page);
   await page.goto('/');
 
-  await page.route(
-    'https://basemaps.cartocdn.com/**',
-    (route) => route.abort()
-  );
+  const map = page.locator('.cities__map');
+  await expect(map).toHaveClass(/leaflet-container/);
 });
 
-test('useMap should initialize Leaflet map with the correct city coordinates', async ({ page }) => {
-  await page.evaluate(async () => {
-    const [{ mountUseMapTestApp }, { CITIES }] = await Promise.all([
-      import('/tests/fixtures/use-map-test-app.tsx'),
-      import('/src/const/const.ts'),
-    ]);
+test('useMap reuses existing Leaflet map instance when city changes', async ({ page }) => {
+  await mockMainPage(page);
+  await page.goto('/');
 
-    const container = document.createElement('div');
-    container.id = 'use-map-test-root';
-    document.body.append(container);
+  const map = page.locator('.cities__map');
+  await expect(map).toHaveClass(/leaflet-container/);
 
-    mountUseMapTestApp(container, CITIES[0]);
+  await page.evaluate(() => {
+    const container = document.querySelector('.cities__map') as
+      | (HTMLElement & { _leaflet_id?: number })
+      | null;
+    (window as unknown as { __initialLeafletId?: number }).__initialLeafletId =
+      container?._leaflet_id;
   });
 
-  await expect(page.getByTestId('map-state'))
-    .toHaveText('48.8566,2.3522,10');
+  await page.locator('.locations__list').getByRole('button', { name: 'Amsterdam' }).click();
 
-  await expect(page.getByTestId('map-container'))
-    .toHaveClass(/leaflet-container/);
-});
+  const leafletIds = await page.evaluate(() => {
+    const container = document.querySelector('.cities__map') as
+      | (HTMLElement & { _leaflet_id?: number })
+      | null;
+    const initialId = (window as unknown as { __initialLeafletId?: number })
+      .__initialLeafletId;
 
-test('useMap should not create another map when the city changes', async ({ page }) => {
-  await page.evaluate(async () => {
-    const [{ mountUseMapTestApp }, { CITIES }] = await Promise.all([
-      import('/tests/fixtures/use-map-test-app.tsx'),
-      import('/src/const/const.ts'),
-    ]);
-
-    const container = document.createElement('div');
-    container.id = 'use-map-test-root';
-    document.body.append(container);
-
-    mountUseMapTestApp(container, CITIES[0]);
+    return {
+      initialId,
+      currentId: container?._leaflet_id,
+      containersCount: document.querySelectorAll('.leaflet-container').length,
+    };
   });
 
-  await expect(page.getByTestId('map-state'))
-    .toHaveText('48.8566,2.3522,10');
-
-  await page.evaluate(async () => {
-    const [{ updateUseMapTestApp }, { CITIES }] = await Promise.all([
-      import('/tests/fixtures/use-map-test-app.tsx'),
-      import('/src/const/const.ts'),
-    ]);
-
-    updateUseMapTestApp(CITIES[3]);
-  });
-
-  await expect(page.getByTestId('map-state'))
-    .toHaveText('48.8566,2.3522,10');
-
-  await expect(page.getByTestId('map-container'))
-    .toHaveClass(/leaflet-container/);
+  expect(leafletIds.initialId).toBeDefined();
+  expect(leafletIds.currentId).toBe(leafletIds.initialId);
+  expect(leafletIds.containersCount).toBe(1);
 });

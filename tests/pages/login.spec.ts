@@ -139,3 +139,19 @@ test('LoginPage should stay on login page when authentication fails', async ({ p
   await expect(page.locator('.login__form')).toBeVisible();
   await expect(page.getByPlaceholder('Email')).toHaveValue('wrong@example.com');
 });
+
+test('LoginPage should navigate to main page when random city link is clicked', async ({ page }) => {
+  await mockLoginPage(page);
+
+  await page.goto('/login');
+
+  const cityLink = page.locator('.locations--login .locations__item-link');
+  const cityName = (await cityLink.textContent())?.trim() ?? '';
+
+  await cityLink.click();
+
+  await expect(page).toHaveURL('/');
+  await expect(
+    page.locator('.locations__list').getByRole('button', { name: cityName })
+  ).toHaveClass(/tabs__item--active/);
+});

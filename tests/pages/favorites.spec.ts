@@ -137,3 +137,58 @@ test('FavoritesPage should display no offer cards when favorites list is empty',
   await expect(page.locator('.favorites__locations-items')).toHaveCount(0);
   await expect(page.locator('.favorites__places')).toHaveCount(0);
 });
+
+test('FavoritesPage should remove offer from favorites and update header counter', async ({ page }) => {
+  let favorites = [parisFavorite, amsterdamFavorite];
+
+  await page.route(`${API_URL}/login`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        email: 'test@example.com',
+        token: 'test-token',
+      }),
+    });
+  });
+
+  await page.route(`${API_URL}/offers`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(favorites),
+    });
+  });
+
+  await page.route(`${API_URL}/favorite`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(favorites),
+    });
+  });
+
+  await page.route(`${API_URL}/favorite/paris-1/0`, async (route) => {
+    favorites = [amsterdamFavorite];
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ...parisFavorite, isFavorite: false }),
+    });
+  });
+
+  await page.goto('/favorites');
+
+  await expect(page.locator('.header__favorite-count')).toHaveText('2');
+
+  const parisCard = page
+    .locator('.favorites__places')
+    .filter({ hasText: 'Cozy Paris apartment' });
+
+  await parisCard.getByRole('button', { name: 'In bookmarks' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: 'Cozy Paris apartment' })
+  ).toHaveCount(0);
+  await expect(page.locator('.header__favorite-count')).toHaveText('1');
+});

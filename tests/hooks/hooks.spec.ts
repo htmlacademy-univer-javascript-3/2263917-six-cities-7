@@ -1,27 +1,29 @@
 import { test, expect } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
+test('Redux hooks should read initial city and dispatch city change on MainPage', async ({ page }) => {
+  await page.route('**/login', (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({}),
+    })
+  );
+
+  await page.route('**/offers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    })
+  );
+
   await page.goto('/');
-});
 
-test('useAppDispatch and useAppSelector should work with Redux Provider', async ({ page }) => {
-  await page.evaluate(async () => {
-    const { mountHooksTestApp } = await import(
-      '/tests/fixtures/hooks-test-app.tsx'
-    );
+  const cityList = page.locator('.locations__list');
+  await expect(cityList.locator('.tabs__item--active')).toHaveText('Paris');
 
-    const container = document.createElement('div');
-    container.id = 'hooks-test-root';
-    document.body.append(container);
+  await cityList.getByRole('button', { name: 'Amsterdam' }).click();
 
-    mountHooksTestApp(container);
-  });
-
-  const state = page.getByTestId('selected-state');
-
-  await expect(state).toContainText('Paris');
-
-  await page.getByRole('button', { name: 'Change city' }).click();
-
-  await expect(state).toContainText('Amsterdam');
+  await expect(cityList.locator('.tabs__item--active')).toHaveText('Amsterdam');
+  await expect(page.locator('.cities__status')).toHaveText('No places to stay available');
 });
