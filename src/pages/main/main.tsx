@@ -28,9 +28,10 @@ export const MainPage = () => {
   const sortedOffers = useAppSelector((state) =>
     selectSortedOffers(state, sortType)
   );
+  const isEmpty = !isOffersDataLoading && filteredOffers.length === 0;
 
   const renderCitiesContent = () => {
-    if (!isOffersDataLoading && filteredOffers.length === 0) {
+    if (isEmpty) {
       return (
         <div className="cities__places-container cities__places-container--empty container">
           <EmptyMain />
@@ -76,7 +77,11 @@ export const MainPage = () => {
   return (
     <div className="page page--gray page--main">
       <Header />
-      <main className="page__main page__main--index">
+      <main
+        className={`page__main page__main--index${
+          isEmpty ? ' page__main--index-empty' : ''
+        }`}
+      >
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">

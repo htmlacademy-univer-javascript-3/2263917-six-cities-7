@@ -422,4 +422,108 @@ test.describe('Async actions', () => {
     expect(result.payload).toBe(404);
     expect(result.isLoading).toBe(false);
     });
+
+    test('loginAction saves token, sets auth state and loads favorites', async ({ page }) => {
+      await page.route('**/login', async (route) => {
+        if (route.request().method() === 'POST') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              email: 'user@example.com',
+              token: 'secret-token',
+            }),
+          });
+          return;
+        }
+
+        await route.fulfill({
+          status: 401,
+          contentType: 'application/json',
+          body: JSON.stringify({}),
+        });
+      });
+
+      await page.route('**/favorite', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([favoriteOffer]),
+        });
+      });
+
+      await page.goto('/');
+
+      const favoriteReload = page.waitForResponse(
+        (response) =>
+          response.url().endsWith('/favorite') &&
+          response.request().method() === 'GET'
+      );
+
+      const result = await page.evaluate(async () => {
+        const [{ loginAction }, { store }] = await Promise.all([
+          import('/src/store/api-actions.ts'),
+          import('/src/store/index.ts'),
+        ]);
+
+        await store.dispatch(
+          loginAction({
+            email: 'user@example.com',
+            password: 'password1',
+          })
+        );
+
+        return {
+          user: store.getState().user,
+          token: window.localStorage.getItem('six-cities-token'),
+        };
+      });
+
+      await favoriteReload;
+
+      const favoritesCount = await page.evaluate(async () => {
+        const { store } = await import('/src/store/index.ts');
+        return store.getState().offers.favoriteOffers.length;
+      });
+
+      expect(result.token).toBe('secret-token');
+      expect(result.user).toEqual({
+        authorizationStatus: 'AUTH',
+        userEmail: 'user@example.com',
+      });
+      expect(favoritesCount).toBe(1);
+    });
+
+    test('logoutAction drops token and resets user state', async ({ page }) => {
+      await page.route('**/login', async (route) => {
+        await route.fulfill({
+          status: 401,
+          contentType: 'application/json',
+          body: JSON.stringify({}),
+        });
+      });
+
+      await page.goto('/');
+
+      const result = await page.evaluate(async () => {
+        const [{ logoutAction }, { store }] = await Promise.all([
+          import('/src/store/api-actions.ts'),
+          import('/src/store/index.ts'),
+        ]);
+
+        window.localStorage.setItem('six-cities-token', 'secret-token');
+        store.dispatch(logoutAction());
+
+        return {
+          user: store.getState().user,
+          token: window.localStorage.getItem('six-cities-token'),
+        };
+      });
+
+      expect(result.token).toBeNull();
+      expect(result.user).toEqual({
+        authorizationStatus: 'NO_AUTH',
+        userEmail: null,
+      });
+    });
 });

@@ -107,5 +107,8 @@ test('Favorites route should render for authorized user', async ({ page }) => {
   await page.goto('/favorites');
 
   await expect(page).toHaveURL('/favorites');
-  await expect(page.locator('.favorites__title')).toHaveText('Saved listing');
+  await expect(page.locator('.page__main--favorites')).toBeVisible();
+  await expect(page.locator('.favorites__status')).toHaveText(
+    'Nothing yet saved.'
+  );
 });

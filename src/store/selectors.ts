@@ -21,13 +21,10 @@ export const selectIsOfferDataLoading = (state: State) =>
 
 export const selectNearbyOffers = (state: State) => state.offers.nearbyOffers;
 
-export const selectIsNearbyOffersDataLoading = (state: State) =>
-  state.offers.isNearbyOffersDataLoading;
-
 export const selectReviews = (state: State) => state.reviews.reviews;
 
-export const selectIsReviewsDataLoading = (state: State) =>
-  state.reviews.isReviewsDataLoading;
+export const selectIsFavoriteOffersDataLoading = (state: State) =>
+  state.offers.isFavoriteOffersDataLoading;
 
 export const selectOffersByCity = createSelector(
   [selectOffers, selectActiveCity],
@@ -44,3 +41,6 @@ export const selectSortedOffers = createSelector(
 
 export const selectFavoriteOffers = (state: State) =>
   state.offers.favoriteOffers;
+
+export const selectIsServerError = (state: State) =>
+  state.serverError.isServerError;
