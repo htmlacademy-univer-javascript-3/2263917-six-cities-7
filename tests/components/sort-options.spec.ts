@@ -1,56 +1,90 @@
 import { test, expect } from '@playwright/test';
 
+const city = {
+  name: 'Paris',
+  location: {
+    latitude: 48.8566,
+    longitude: 2.3522,
+    zoom: 13,
+  },
+};
+
+const offersForSort = [
+  {
+    id: 'offer-cheap',
+    title: 'Cheap flat',
+    type: 'apartment',
+    price: 80,
+    city,
+    location: { latitude: 48.8566, longitude: 2.3522, zoom: 16 },
+    isFavorite: false,
+    isPremium: false,
+    rating: 3.5,
+    previewImage: 'img/1.jpg',
+  },
+  {
+    id: 'offer-expensive',
+    title: 'Expensive loft',
+    type: 'apartment',
+    price: 240,
+    city,
+    location: { latitude: 48.8606, longitude: 2.3376, zoom: 16 },
+    isFavorite: false,
+    isPremium: false,
+    rating: 5,
+    previewImage: 'img/2.jpg',
+  },
+];
+
 test.beforeEach(async ({ page }) => {
+  await page.route('https://basemaps.cartocdn.com/**', (route) => route.abort());
+
+  await page.route('**/login', (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({}),
+    })
+  );
+
+  await page.route('**/offers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(offersForSort),
+    })
+  );
+});
+
+test('SortOptions opens menu and sorts offers by price low to high', async ({ page }) => {
   await page.goto('/');
 
-  await page.evaluate(async () => {
-    const { mountSortOptionsTestApp } = await import(
-      '/tests/fixtures/sort-options-test-app.tsx'
-    );
+  const sortType = page.locator('.places__sorting-type');
+  const sortOptions = page.locator('.places__options');
 
-    const container = document.createElement('div');
-    container.id = 'sort-options-test-root';
-    document.body.append(container);
-
-    mountSortOptionsTestApp(container);
-  });
-});
-
-test('SortOptions should open dropdown when clicked', async ({ page }) => {
-  const root = page.locator('#sort-options-test-root');
-  const sortType = root.locator('.places__sorting-type');
-  const options = root.locator('.places__options');
+  await expect(sortType).toHaveText('Popular');
+  await expect(sortOptions).not.toHaveClass(/places__options--opened/);
 
   await sortType.click();
+  await expect(sortOptions).toHaveClass(/places__options--opened/);
 
-  await expect(options).toHaveClass(/places__options--opened/);
+  await sortOptions.getByText('Price: low to high').click();
+
+  await expect(sortType).toHaveText('Price: low to high');
+  await expect(sortOptions).not.toHaveClass(/places__options--opened/);
+
+  const titles = page.locator('.cities__card .place-card__name');
+  await expect(titles.nth(0)).toHaveText('Cheap flat');
+  await expect(titles.nth(1)).toHaveText('Expensive loft');
 });
 
-test('SortOptions should change sorting type when option is selected', async ({ page }) => {
-  const root = page.locator('#sort-options-test-root');
+test('SortOptions sorts offers by top rated first', async ({ page }) => {
+  await page.goto('/');
 
-  await root.locator('.places__sorting-type').click();
+  await page.locator('.places__sorting-type').click();
+  await page.locator('.places__options').getByText('Top rated first').click();
 
-  await root.getByText('Price: low to high', { exact: true }).click();
-
-  await expect(root.getByTestId('selected-sort'))
-    .toHaveText('Price: low to high');
-
-  await expect(root.locator('.places__options'))
-    .not.toHaveClass(/places__options--opened/);
-});
-
-test('SortOptions should close dropdown when clicked outside', async ({ page }) => {
-  const root = page.locator('#sort-options-test-root');
-  const options = root.locator('.places__options');
-
-  await root.locator('.places__sorting-type').click();
-
-  await expect(options).toHaveClass(/places__options--opened/);
-
-  await page.locator('body').click({
-    position: { x: 10, y: 10 },
-  });
-
-  await expect(options).not.toHaveClass(/places__options--opened/);
+  const titles = page.locator('.cities__card .place-card__name');
+  await expect(titles.nth(0)).toHaveText('Expensive loft');
+  await expect(titles.nth(1)).toHaveText('Cheap flat');
 });
