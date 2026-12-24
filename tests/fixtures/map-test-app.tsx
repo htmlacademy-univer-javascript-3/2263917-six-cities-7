@@ -21,6 +21,7 @@ export const mountMapTestApp = (
   container: HTMLElement,
   props: MapTestAppProps
 ) => {
+  root?.unmount();
   root = createRoot(container);
 
   flushSync(() => {

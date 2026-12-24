@@ -57,15 +57,7 @@ const activeOffer = {
   maxAdults: 2,
 };
 
-const mountMap = async (
-  page: import('@playwright/test').Page,
-  props: {
-    city: typeof city;
-    offers: typeof firstOffer[];
-    activeOfferId?: string | null;
-    activeOffer?: typeof activeOffer;
-  }
-) => {
+test.beforeEach(async ({ page }) => {
   await page.route('**/login', (route) =>
     route.fulfill({
       status: 401,
@@ -82,6 +74,20 @@ const mountMap = async (
     })
   );
 
+  await page.route('https://basemaps.cartocdn.com/**', (route) =>
+    route.abort()
+  );
+});
+
+const mountMap = async (
+  page: import('@playwright/test').Page,
+  props: {
+    city: typeof city;
+    offers: typeof firstOffer[];
+    activeOfferId?: string | null;
+    activeOffer?: typeof activeOffer;
+  }
+) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForLoadState('networkidle');
 
@@ -96,14 +102,9 @@ const mountMap = async (
 
     mountMapTestApp(container, mapProps);
   }, props);
-};
 
-test.beforeEach(async ({ page }) => {
-  await page.route(
-    'https://basemaps.cartocdn.com/**',
-    (route) => route.abort()
-  );
-});
+  await page.locator('#map-test-root .test-map').waitFor({ state: 'attached' });
+};
 
 test('Map should render a Leaflet map with markers for all offers', async ({ page }) => {
   await mountMap(page, {
