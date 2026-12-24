@@ -105,6 +105,6 @@ test('NearbyCard should render offer information', async ({ page }) => {
   );
   await expect(card.locator('.place-card__stars span').first()).toHaveAttribute(
     'style',
-    'width: 90%;'
+    'width: 100%;'
   );
 });

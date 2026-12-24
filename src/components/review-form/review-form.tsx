@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, Fragment, useState } from 'react';
-import { REVIEW_MAX_LENGTH, REVIEW_MIN_LENGTH, RATING_VALUES } from '../../const/const';
+import { REVIEW_MAX_LENGTH, REVIEW_MIN_LENGTH, RATING_VALUES, REVIEW_SUBMIT_ERROR_MESSAGE } from '../../const/const';
 import { useParams } from 'react-router-dom';
 import { useAppDispatch } from '../../hooks';
 import { postReviewAction } from '../../store/api-actions';
@@ -56,7 +56,7 @@ export const ReviewForm = () => {
         comment: '',
       });
     } catch {
-      setErrorMessage('Failed to send review. Please try again.');
+      setErrorMessage(REVIEW_SUBMIT_ERROR_MESSAGE);
     } finally {
       setIsSubmitting(false);
     }

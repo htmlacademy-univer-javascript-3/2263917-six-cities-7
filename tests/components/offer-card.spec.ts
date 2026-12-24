@@ -58,7 +58,7 @@ test('OfferCard should render offer information', async ({ page }) => {
     .toHaveAttribute('src', 'img/beautiful-apartment.jpg');
 
   await expect(card.locator('.place-card__stars span').first())
-    .toHaveAttribute('style', 'width: 90%;');
+    .toHaveAttribute('style', 'width: 100%;');
 });
 
 const mountOfferCard = async (

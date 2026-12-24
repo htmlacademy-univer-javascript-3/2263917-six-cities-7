@@ -14,9 +14,10 @@ import {
 } from './action';
 import { OffersState } from '../types/state';
 import { AuthorizationStatus } from '../types/state';
+import { DEFAULT_CITY_NAME } from '../const/const';
 
 const initialState: OffersState = {
-  activeCity: 'Paris',
+  activeCity: DEFAULT_CITY_NAME,
   offers: [],
   isOffersDataLoading: true,
   offerDetails: null,

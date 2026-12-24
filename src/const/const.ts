@@ -24,3 +24,7 @@ export enum FavoriteStatus {
 export const MAX_GALLERY_IMAGES = 6;
 export const MAX_NEARBY_OFFERS = 3;
 export const RATING_TO_PERCENT_MULTIPLIER = 20;
+
+export const DEFAULT_CITY_NAME = CITIES[0].name;
+export const REVIEW_SUBMIT_ERROR_MESSAGE =
+  'Failed to send review. Please try again.';
