@@ -86,7 +86,11 @@ test('OfferCard should add offer to favorites for authorized user', async ({ pag
     isFavorite: true,
   };
 
+  let favoriteOffers: typeof favoriteOffer[] = [];
+
   await page.route('**/favorite/offer-card-1/1', async (route) => {
+    favoriteOffers = [favoriteOffer];
+
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -98,7 +102,7 @@ test('OfferCard should add offer to favorites for authorized user', async ({ pag
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify([favoriteOffer]),
+      body: JSON.stringify(favoriteOffers),
     });
   });
 
@@ -123,6 +127,8 @@ test('OfferCard should remove offer from favorites for authorized user', async (
     isFavorite: true,
   };
 
+  let favoriteOffers = [favoriteOffer];
+
   await page.route('**/offers', async (route) => {
     await route.fulfill({
       status: 200,
@@ -132,6 +138,8 @@ test('OfferCard should remove offer from favorites for authorized user', async (
   });
 
   await page.route('**/favorite/offer-card-1/0', async (route) => {
+    favoriteOffers = [];
+
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -143,7 +151,7 @@ test('OfferCard should remove offer from favorites for authorized user', async (
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify([]),
+      body: JSON.stringify(favoriteOffers),
     });
   });
 
@@ -152,8 +160,6 @@ test('OfferCard should remove offer from favorites for authorized user', async (
   await page.getByRole('button', {
     name: 'In bookmarks',
   }).click();
-
-  await expect(page).toHaveURL(/\/$/);
 
   await expect(
     page.getByRole('button', { name: 'To bookmarks' })

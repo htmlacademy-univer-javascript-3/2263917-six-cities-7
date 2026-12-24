@@ -131,7 +131,9 @@ test('FavoritesPage should display no offer cards when favorites list is empty',
 
   await page.goto('/favorites');
 
-  await expect(page.locator('.favorites__title')).toHaveText('Saved listing');
+  await expect(page.locator('.favorites__status')).toHaveText(
+    'Nothing yet saved.'
+  );
   await expect(page.locator('.favorites__locations-items')).toHaveCount(0);
   await expect(page.locator('.favorites__places')).toHaveCount(0);
 });
