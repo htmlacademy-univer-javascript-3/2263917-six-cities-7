@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, Fragment, useState } from 'react';
-import { REVIEW_MAX_LENGTH, REVIEW_MIN_LENGTH, RATING_VALUES, REVIEW_SUBMIT_ERROR_MESSAGE } from '../../const/const';
+import { REVIEW_MAX_LENGTH, REVIEW_MIN_LENGTH, RATING_VALUES, REVIEW_SUBMIT_ERROR_MESSAGE, RATING_TITLES } from '../../const/const';
 import { useParams } from 'react-router-dom';
 import { useAppDispatch } from '../../hooks';
 import { postReviewAction } from '../../store/api-actions';
@@ -33,7 +33,7 @@ export const ReviewForm = () => {
     formData.comment.trim().length >= REVIEW_MIN_LENGTH &&
     formData.comment.trim().length <= REVIEW_MAX_LENGTH;
 
-  const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
+  const handleReviewFormSubmit = async (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
 
     if (!id || !isValid || isSubmitting) {
@@ -65,7 +65,7 @@ export const ReviewForm = () => {
   return (
     <form
       className="reviews__form form"
-      onSubmit={(evt) => void handleSubmit(evt)}
+      onSubmit={(evt) => void handleReviewFormSubmit(evt)}
     >
       <fieldset
         disabled={isSubmitting}
@@ -90,7 +90,7 @@ export const ReviewForm = () => {
               <label
                 className="reviews__rating-label form__rating-label"
                 htmlFor={`${value}-stars`}
-                title="perfect"
+                title={RATING_TITLES[value]}
               >
                 <svg className="form__star-image" width="37" height="33">
                   <use xlinkHref="#icon-star" />

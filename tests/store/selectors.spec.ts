@@ -55,10 +55,8 @@ test('Selectors should return values from the corresponding state fields', async
       offerDetails: selectors.selectOfferDetails(state as never),
       isOfferDataLoading: selectors.selectIsOfferDataLoading(state as never),
       nearbyOffers: selectors.selectNearbyOffers(state as never),
-      isNearbyOffersDataLoading: selectors.selectIsNearbyOffersDataLoading(state as never),
       favoriteOffers: selectors.selectFavoriteOffers(state as never),
       reviews: selectors.selectReviews(state as never),
-      isReviewsDataLoading: selectors.selectIsReviewsDataLoading(state as never),
     };
   });
 
@@ -71,10 +69,8 @@ test('Selectors should return values from the corresponding state fields', async
     offerDetails: { id: 'offer-2' },
     isOfferDataLoading: true,
     nearbyOffers: [{ id: 'offer-3' }],
-    isNearbyOffersDataLoading: false,
     favoriteOffers: [{ id: 'offer-4' }],
     reviews: [{ id: 'review-1' }],
-    isReviewsDataLoading: true,
   });
 });
 

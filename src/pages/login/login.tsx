@@ -15,7 +15,7 @@ export const LoginPage = () => {
     () => CITIES[Math.floor(Math.random() * CITIES.length)]
   );
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleLoginFormSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
@@ -57,7 +57,7 @@ export const LoginPage = () => {
               className="login__form form"
               method="post"
               onSubmit={(event) => {
-                void handleSubmit(event);
+                void handleLoginFormSubmit(event);
               }}
             >
               <div className="login__input-wrapper form__input-wrapper">

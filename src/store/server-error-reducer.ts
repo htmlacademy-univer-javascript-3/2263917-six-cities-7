@@ -1,4 +1,5 @@
 import { createAction, createReducer, isRejected } from '@reduxjs/toolkit';
+import { HTTP_SERVER_ERROR_STATUS_CODE } from '../const';
 
 export const clearServerError = createAction('serverError/clear');
 
@@ -21,7 +22,7 @@ const serverErrorReducer = createReducer(initialState, (builder) => {
       const message = action.error.message ?? '';
 
       const isServerUnavailable =
-        (status !== undefined && status >= 500) ||
+        (status !== undefined && status >= HTTP_SERVER_ERROR_STATUS_CODE) ||
         /Network Error|timeout|ERR_NETWORK|ERR_INTERNET_DISCONNECTED|ECONNABORTED|Request failed with status code 5\d\d/i.test(
           message
         );

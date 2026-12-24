@@ -20,7 +20,7 @@ import {
 } from '../../store/selectors';
 import { Spinner } from '../../components/spinner/spinner';
 import { AuthorizationStatus } from '../../types/state';
-import { AppRoute, NotFoundRoute } from '../../const/routes';
+import { AppRoute, NOT_FOUND_ROUTE } from '../../const/routes';
 import { toggleFavoriteAction } from '../../store/api-actions';
 import { FavoriteStatus, MAX_GALLERY_IMAGES, MAX_NEARBY_OFFERS, RATING_TO_PERCENT_MULTIPLIER } from '../../const/const';
 
@@ -58,7 +58,7 @@ export const OfferPage = () => {
         .unwrap()
         .catch((error: unknown) => {
           if (error === 404) {
-            navigate(NotFoundRoute);
+            navigate(NOT_FOUND_ROUTE);
           }
         });
 

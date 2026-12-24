@@ -4,13 +4,13 @@ import { useMap } from '../../hooks/use-map';
 import { City, Offer, OfferDetails } from '../../types/offer';
 import 'leaflet/dist/leaflet.css';
 
-const defaultCustomIcon = new Icon({
+const DEFAULT_CUSTOM_ICON = new Icon({
   iconUrl: 'img/pin.svg',
   iconSize: [40, 40],
   iconAnchor: [20, 40],
 });
 
-const activeCustomIcon = new Icon({
+const ACTIVE_CUSTOM_ICON = new Icon({
   iconUrl: 'img/pin-active.svg',
   iconSize: [40, 40],
   iconAnchor: [20, 40],
@@ -32,7 +32,7 @@ export const Map = ({
   className = 'cities__map map',
 }: MapProps) => {
   const mapRef = useRef(null);
-  const map = useMap(mapRef, city);
+  const map = useMap(mapRef);
 
   useEffect(() => {
     if (map) {
@@ -45,8 +45,8 @@ export const Map = ({
         });
 
         const icon = offer.id === activeOfferId
-          ? activeCustomIcon
-          : defaultCustomIcon;
+          ? ACTIVE_CUSTOM_ICON
+          : DEFAULT_CUSTOM_ICON;
 
         marker.setIcon(icon).addTo(markerLayer);
       });
@@ -57,7 +57,7 @@ export const Map = ({
           lng: activeOffer.location.longitude,
         });
 
-        marker.setIcon(activeCustomIcon).addTo(markerLayer);
+        marker.setIcon(ACTIVE_CUSTOM_ICON).addTo(markerLayer);
       }
 
       return () => {

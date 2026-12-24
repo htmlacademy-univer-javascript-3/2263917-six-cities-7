@@ -2,14 +2,19 @@ import { Link } from 'react-router-dom';
 import { Offer } from '../../types/offer';
 import { OfferCard } from '../../components/offer-card/offer-card';
 import { useAppSelector } from '../../hooks';
-import { selectFavoriteOffers } from '../../store/selectors';
+import { selectFavoriteOffers, selectIsFavoriteOffersDataLoading, } from '../../store/selectors';
 import { Header } from '../../components/header/header';
 import { useMemo } from 'react';
 import { AppRoute } from '../../const/routes';
+import { Spinner } from '../../components/spinner/spinner';
 
 export const FavoritesPage = () => {
   const favoriteOffers = useAppSelector(selectFavoriteOffers);
-  const isFavoritesEmpty = favoriteOffers.length === 0;
+  const isFavoriteOffersDataLoading = useAppSelector(
+    selectIsFavoriteOffersDataLoading
+  );
+  const isFavoritesEmpty =
+    !isFavoriteOffersDataLoading && favoriteOffers.length === 0;
 
   const offersByCity = useMemo(
     () =>
@@ -36,7 +41,9 @@ export const FavoritesPage = () => {
         }`}
       >
         <div className="page__favorites-container container">
-          {isFavoritesEmpty ? (
+          {isFavoriteOffersDataLoading && <Spinner />}
+
+          {!isFavoriteOffersDataLoading && isFavoritesEmpty && (
             <section className="favorites favorites--empty">
               <h1 className="visually-hidden">Favorites (empty)</h1>
               <div className="favorites__status-wrapper">
@@ -46,7 +53,9 @@ export const FavoritesPage = () => {
                 </p>
               </div>
             </section>
-          ) : (
+          )}
+
+          {!isFavoriteOffersDataLoading && !isFavoritesEmpty && (
             <section className="favorites">
               <h1 className="favorites__title">Saved listing</h1>
               <ul className="favorites__list">

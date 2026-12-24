@@ -1,4 +1,4 @@
-export const NotFoundRoute = '/404';
+export const NOT_FOUND_ROUTE = '/404';
 
 export const AppRoute = {
   Main: '/',
