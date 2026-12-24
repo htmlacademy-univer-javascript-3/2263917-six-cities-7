@@ -20,6 +20,8 @@ import {
 } from '../../store/selectors';
 import { Spinner } from '../../components/spinner/spinner';
 import { AuthorizationStatus } from '../../types/state';
+import { AppRoute } from '../../const/routes';
+import { toggleFavoriteAction } from '../../store/api-actions';
 
 export const OfferPage = () => {
   const { id } = useParams();
@@ -30,6 +32,22 @@ export const OfferPage = () => {
   const reviews = useAppSelector(selectReviews);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
   const navigate = useNavigate();
+
+  const handleBookmarkClick = () => {
+    if (!offer) {
+      return;
+    }
+
+    if (authorizationStatus !== AuthorizationStatus.Auth) {
+      navigate(AppRoute.Login);
+      return;
+    }
+
+    dispatch(toggleFavoriteAction({
+      offerId: offer.id,
+      status: offer.isFavorite ? 0 : 1,
+    }));
+  };
 
   useEffect(() => {
     if (id) {
@@ -87,11 +105,19 @@ export const OfferPage = () => {
                 <h1 className="offer__name">
                   {offer.title}
                 </h1>
-                <button className="offer__bookmark-button button" type="button">
+                <button
+                  className={`offer__bookmark-button button${
+                    offer.isFavorite ? ' offer__bookmark-button--active' : ''
+                  }`}
+                  onClick={handleBookmarkClick}
+                  type="button"
+                >
                   <svg className="offer__bookmark-icon" height="33" width="31">
                     <use xlinkHref="#icon-bookmark" />
                   </svg>
-                  <span className="visually-hidden">To bookmarks</span>
+                  <span className="visually-hidden">
+                    {offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}
+                  </span>
                 </button>
               </div>
               <div className="offer__rating rating">
