@@ -1,4 +1,3 @@
-
 import { CITIES } from '../../const/const';
 
 type CityListProps = {
@@ -10,18 +9,15 @@ export const CityList = ({ activeCity, onCityChange }: CityListProps) => (
   <ul className="locations__list tabs__list">
     {CITIES.map((city) => (
       <li className="locations__item" key={city.name}>
-        <a
+        <button
           className={`locations__item-link tabs__item${
             city.name === activeCity ? ' tabs__item--active' : ''
           }`}
-          href="#"
-          onClick={(evt) => {
-            evt.preventDefault();
-            onCityChange(city.name);
-          }}
+          type="button"
+          onClick={() => onCityChange(city.name)}
         >
           <span>{city.name}</span>
-        </a>
+        </button>
       </li>
     ))}
   </ul>

@@ -15,3 +15,12 @@ export const CITIES: City[] = [
   { name: 'Hamburg', location: { latitude: 53.5511, longitude: 9.9937, zoom: 10 } },
   { name: 'Dusseldorf', location: { latitude: 51.2277, longitude: 6.7735, zoom: 10 } },
 ];
+
+export enum FavoriteStatus {
+  Remove = 0,
+  Add = 1,
+}
+
+export const MAX_GALLERY_IMAGES = 6;
+export const MAX_NEARBY_OFFERS = 3;
+export const RATING_TO_PERCENT_MULTIPLIER = 20;

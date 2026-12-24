@@ -1,7 +1,6 @@
+import { MAX_REVIEWS } from '../../const/const';
 import { Review } from '../review/review';
 import { Review as ReviewType } from '../../types/review';
-
-const MAX_REVIEWS = 10;
 
 type ReviewListProps = {
   reviews: ReviewType[];

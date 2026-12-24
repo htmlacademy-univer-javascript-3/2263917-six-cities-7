@@ -1,9 +1,11 @@
+import { Link } from 'react-router-dom';
 import { Offer } from '../../types/offer';
 import { OfferCard } from '../../components/offer-card/offer-card';
 import { useAppSelector } from '../../hooks';
 import { selectFavoriteOffers } from '../../store/selectors';
 import { Header } from '../../components/header/header';
 import { useMemo } from 'react';
+import { AppRoute } from '../../const/routes';
 
 export const FavoritesPage = () => {
   const favoriteOffers = useAppSelector(selectFavoriteOffers);
@@ -52,9 +54,9 @@ export const FavoritesPage = () => {
                   <li className="favorites__locations-items" key={city}>
                     <div className="favorites__locations locations locations--current">
                       <div className="locations__item">
-                        <a className="locations__item-link" href="#">
+                        <div className="locations__item-link">
                           <span>{city}</span>
-                        </a>
+                        </div>
                       </div>
                     </div>
                     <div className="favorites__places">
@@ -71,7 +73,7 @@ export const FavoritesPage = () => {
       </main>
 
       <footer className="footer container">
-        <a className="footer__logo-link" href="main.html">
+        <Link className="footer__logo-link" to={AppRoute.Main}>
           <img
             alt="6 cities logo"
             className="footer__logo"
@@ -79,7 +81,7 @@ export const FavoritesPage = () => {
             src="img/logo.svg"
             width="64"
           />
-        </a>
+        </Link>
       </footer>
     </div>
   );
