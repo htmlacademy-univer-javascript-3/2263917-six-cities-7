@@ -66,7 +66,24 @@ const mountMap = async (
     activeOffer?: typeof activeOffer;
   }
 ) => {
-  await page.goto('/');
+  await page.route('**/login', (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({}),
+    })
+  );
+
+  await page.route('**/offers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    })
+  );
+
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForLoadState('networkidle');
 
   await page.evaluate(async (mapProps) => {
     const { mountMapTestApp } = await import(
