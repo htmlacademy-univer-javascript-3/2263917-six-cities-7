@@ -7,6 +7,7 @@ import { toggleFavoriteAction } from '../../store/api-actions';
 import { AuthorizationStatus } from '../../types/state';
 import { selectAuthorizationStatus } from '../../store/selectors';
 import { useAppDispatch, useAppSelector } from '../../hooks';
+import { FavoriteStatus, RATING_TO_PERCENT_MULTIPLIER } from '../../const/const';
 
 type OfferCardVariant = 'cities' | 'near-places';
 
@@ -30,7 +31,9 @@ export const OfferCard = memo(({ offer, variant = 'cities', isActive, onOfferHov
 
     dispatch(toggleFavoriteAction({
       offerId: offer.id,
-      status: offer.isFavorite ? 0 : 1,
+      status: offer.isFavorite
+        ? FavoriteStatus.Remove
+        : FavoriteStatus.Add,
     }));
   };
 
@@ -46,15 +49,13 @@ export const OfferCard = memo(({ offer, variant = 'cities', isActive, onOfferHov
         </div>
       )}
       <div className={`${variant}__image-wrapper place-card__image-wrapper`}>
-        <Link to={AppRoute.Main}>
-          <img
-            alt="Place image"
-            className="place-card__image"
-            height={variant === 'near-places' ? '200' : '200'}
-            src={offer.previewImage}
-            width={variant === 'near-places' ? '260' : '260'}
-          />
-        </Link>
+        <img
+          alt="Place image"
+          className="place-card__image"
+          height="200"
+          src={offer.previewImage}
+          width="260"
+        />
       </div>
       <div className={`${variant}__card-info place-card__info`}>
         <div className="place-card__price-wrapper">
@@ -83,7 +84,7 @@ export const OfferCard = memo(({ offer, variant = 'cities', isActive, onOfferHov
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${(offer.rating / 5) * 100}%` }} />
+            <span style={{ width: `${Math.round(offer.rating) * RATING_TO_PERCENT_MULTIPLIER}%` }} />
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

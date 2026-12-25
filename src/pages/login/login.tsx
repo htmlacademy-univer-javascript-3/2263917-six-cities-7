@@ -3,12 +3,19 @@ import { AppRoute } from '../../const/routes';
 import { FormEvent } from 'react';
 import { useAppDispatch } from '../../hooks';
 import { loginAction } from '../../store/api-actions';
+import { useState } from 'react';
+import { CITIES } from '../../const/const';
+import { changeCity } from '../../store/action';
 
 export const LoginPage = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const [randomCity] = useState(
+    () => CITIES[Math.floor(Math.random() * CITIES.length)]
+  );
+
+  const handleLoginFormSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
@@ -50,7 +57,7 @@ export const LoginPage = () => {
               className="login__form form"
               method="post"
               onSubmit={(event) => {
-                void handleSubmit(event);
+                void handleLoginFormSubmit(event);
               }}
             >
               <div className="login__input-wrapper form__input-wrapper">
@@ -71,6 +78,8 @@ export const LoginPage = () => {
                   placeholder="Password"
                   required
                   type="password"
+                  pattern="(?=.*[A-Za-z])(?=.*\d).+"
+                  title="Password must contain at least one letter and one number"
                 />
               </div>
               <button className="login__submit form__submit button" type="submit">
@@ -80,8 +89,12 @@ export const LoginPage = () => {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to={AppRoute.Main}>
-                <span>Amsterdam</span>
+              <Link
+                className="locations__item-link"
+                to={AppRoute.Main}
+                onClick={() => dispatch(changeCity(randomCity.name))}
+              >
+                <span>{randomCity.name}</span>
               </Link>
             </div>
           </section>

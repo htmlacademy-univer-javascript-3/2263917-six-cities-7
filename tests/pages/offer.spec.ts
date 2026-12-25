@@ -218,3 +218,36 @@ test('OfferPage should redirect to 404 when offer is not found', async ({ page }
     page.getByRole('heading', { name: '404 Not Found' })
   ).toBeVisible();
 });
+
+test('OfferPage should redirect unauthorized user to login when bookmark is clicked', async ({ page }) => {
+  await mockOfferPage(page, false);
+
+  await page.locator('.offer__bookmark-button').click();
+
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('OfferPage should toggle bookmark state for authorized user', async ({ page }) => {
+  await mockOfferPage(page, true);
+
+  await page.route(`${API_URL}/favorite/offer-1/1`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ...offer, isFavorite: true }),
+    });
+  });
+
+  await page.route(`${API_URL}/favorite`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([{ ...offer, isFavorite: true }]),
+    });
+  });
+
+  const bookmarkButton = page.locator('.offer__bookmark-button');
+  await bookmarkButton.click();
+
+  await expect(bookmarkButton).toHaveClass(/offer__bookmark-button--active/);
+});

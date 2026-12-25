@@ -1,3 +1,5 @@
+export const NOT_FOUND_ROUTE = '/404';
+
 export const AppRoute = {
   Main: '/',
   Login: '/login',

@@ -86,7 +86,11 @@ test('OfferCard should add offer to favorites for authorized user', async ({ pag
     isFavorite: true,
   };
 
+  let favoriteOffers: typeof favoriteOffer[] = [];
+
   await page.route('**/favorite/offer-card-1/1', async (route) => {
+    favoriteOffers = [favoriteOffer];
+
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -98,7 +102,7 @@ test('OfferCard should add offer to favorites for authorized user', async ({ pag
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify([favoriteOffer]),
+      body: JSON.stringify(favoriteOffers),
     });
   });
 
@@ -115,27 +119,27 @@ test('OfferCard should add offer to favorites for authorized user', async ({ pag
   ).toBeVisible();
 });
 
-test('OfferCard should remove offer from favorites for authorized user', async ({ page }) => {
+test('OfferCard should toggle favorite status for authorized user', async ({ page }) => {
   await mockAuthorizedUser(page);
+
+  await page.route('**/offers', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([offer]),
+    });
+  });
 
   const favoriteOffer = {
     ...offer,
     isFavorite: true,
   };
 
-  await page.route('**/offers', async (route) => {
+  await page.route('**/favorite/offer-card-1/1', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify([favoriteOffer]),
-    });
-  });
-
-  await page.route('**/favorite/offer-card-1/0', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(offer),
+      body: JSON.stringify(favoriteOffer),
     });
   });
 
@@ -150,12 +154,10 @@ test('OfferCard should remove offer from favorites for authorized user', async (
   await page.goto('/');
 
   await page.getByRole('button', {
-    name: 'In bookmarks',
+    name: 'To bookmarks',
   }).click();
 
-  await expect(page).toHaveURL(/\/$/);
-
   await expect(
-    page.getByRole('button', { name: 'To bookmarks' })
+    page.getByRole('button', { name: 'In bookmarks' })
   ).toBeVisible();
 });

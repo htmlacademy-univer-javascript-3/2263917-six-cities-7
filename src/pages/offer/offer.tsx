@@ -20,6 +20,9 @@ import {
 } from '../../store/selectors';
 import { Spinner } from '../../components/spinner/spinner';
 import { AuthorizationStatus } from '../../types/state';
+import { AppRoute, NOT_FOUND_ROUTE } from '../../const/routes';
+import { toggleFavoriteAction } from '../../store/api-actions';
+import { FavoriteStatus, MAX_GALLERY_IMAGES, MAX_NEARBY_OFFERS, RATING_TO_PERCENT_MULTIPLIER } from '../../const/const';
 
 export const OfferPage = () => {
   const { id } = useParams();
@@ -31,13 +34,31 @@ export const OfferPage = () => {
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
   const navigate = useNavigate();
 
+  const handleBookmarkClick = () => {
+    if (!offer) {
+      return;
+    }
+
+    if (authorizationStatus !== AuthorizationStatus.Auth) {
+      navigate(AppRoute.Login);
+      return;
+    }
+
+    dispatch(toggleFavoriteAction({
+      offerId: offer.id,
+      status: offer.isFavorite
+        ? FavoriteStatus.Remove
+        : FavoriteStatus.Add,
+    }));
+  };
+
   useEffect(() => {
     if (id) {
       dispatch(fetchOfferAction(id))
         .unwrap()
         .catch((error: unknown) => {
           if (error === 404) {
-            navigate('/404');
+            navigate(NOT_FOUND_ROUTE);
           }
         });
 
@@ -63,7 +84,7 @@ export const OfferPage = () => {
             <div className="offer__gallery">
               <div className="offer__gallery-container container">
                 <div className="offer__gallery">
-                  {offer.images.map((image) => (
+                  {offer.images.slice(0, MAX_GALLERY_IMAGES).map((image) => (
                     <div className="offer__image-wrapper" key={image}>
                       <img
                         className="offer__image"
@@ -87,18 +108,26 @@ export const OfferPage = () => {
                 <h1 className="offer__name">
                   {offer.title}
                 </h1>
-                <button className="offer__bookmark-button button" type="button">
+                <button
+                  className={`offer__bookmark-button button${
+                    offer.isFavorite ? ' offer__bookmark-button--active' : ''
+                  }`}
+                  onClick={handleBookmarkClick}
+                  type="button"
+                >
                   <svg className="offer__bookmark-icon" height="33" width="31">
                     <use xlinkHref="#icon-bookmark" />
                   </svg>
-                  <span className="visually-hidden">To bookmarks</span>
+                  <span className="visually-hidden">
+                    {offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}
+                  </span>
                 </button>
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
                   <span
                     style={{
-                      width: `${offer.rating * 20}%`,
+                      width: `${Math.round(offer.rating) * RATING_TO_PERCENT_MULTIPLIER}%`,
                     }}
                   />
                   <span className="visually-hidden">Rating</span>
@@ -108,14 +137,14 @@ export const OfferPage = () => {
               <ul className="offer__features">
                 <li className="offer__feature offer__feature--entire">{offer.type}</li>
                 <li className="offer__feature offer__feature--bedrooms">
-                  {offer.bedrooms} Bedrooms
+                  {offer.bedrooms} {offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
                 </li>
                 <li className="offer__feature offer__feature--adults">
-                  Max {offer.maxAdults} adults
+                  Max {offer.maxAdults} {offer.maxAdults === 1 ? 'adult' : 'adults'}
                 </li>
               </ul>
               <div className="offer__price">
-                <b className="offer__price-value">€{offer.price}</b>
+                <b className="offer__price-value">&euro;{offer.price}</b>
                 <span className="offer__price-text"> night</span>
               </div>
               <div className="offer__inside">
@@ -156,7 +185,7 @@ export const OfferPage = () => {
           <section className="offer__map map">
             <Map
               city={offer.city}
-              offers={nearbyOffers.slice(0, 3)}
+              offers={nearbyOffers.slice(0, MAX_NEARBY_OFFERS)}
               activeOffer={offer}
               className="offer__map map"
             />
@@ -165,7 +194,7 @@ export const OfferPage = () => {
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
-            <NearbyList offers={nearbyOffers.slice(0, 3)} />
+            <NearbyList offers={nearbyOffers.slice(0, MAX_NEARBY_OFFERS)} />
           </section>
         </div>
       </main>

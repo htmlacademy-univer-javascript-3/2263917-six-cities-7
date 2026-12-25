@@ -117,8 +117,10 @@ test('ReviewList should sort reviews and show only 10', async ({ page }) => {
   ).toHaveText('11');
 });
 
-test('ReviewList should not render when there are no reviews', async ({ page }) => {
+test('ReviewList should show zero reviews when there are no reviews', async ({ page }) => {
   await setupPage(page, []);
 
-  await expect(page.locator('.offer__reviews')).toHaveCount(0);
+  await expect(page.locator('.offer__reviews')).toBeVisible();
+  await expect(page.locator('.reviews__amount')).toHaveText('0');
+  await expect(page.locator('.reviews__item')).toHaveCount(0);
 });

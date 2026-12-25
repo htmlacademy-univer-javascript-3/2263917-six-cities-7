@@ -1,44 +1,71 @@
 import { test, expect } from '@playwright/test';
 
-const mountPrivateRoute = async (
-  page: import('@playwright/test').Page,
-  status: 'AUTH' | 'NO_AUTH' | 'UNKNOWN'
-) => {
-  await page.goto('/');
+test('PrivateRoute shows spinner while auth check is pending on favorites', async ({
+  page,
+}) => {
+  let releaseAuthRequest: (() => void) | undefined;
+  const authGate = new Promise<void>((resolve) => {
+    releaseAuthRequest = resolve;
+  });
 
-  await page.evaluate(async (authorizationStatus) => {
-    const { mountPrivateRouteTestApp } = await import(
-      '/tests/fixtures/private-route-test-app.tsx'
-    );
+  await page.route('**/login', async (route) => {
+    await authGate;
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({}),
+    });
+  });
 
-    const container = document.createElement('div');
-    container.id = 'private-route-test-root';
-    document.body.append(container);
+  await page.route('**/offers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    })
+  );
 
-    mountPrivateRouteTestApp(container, authorizationStatus);
-  }, status);
-};
+  await page.goto('/favorites');
 
-test('PrivateRoute should render children for authorized user', async ({ page }) => {
-  await mountPrivateRoute(page, 'AUTH');
+  await expect(page.locator('.spinner')).toBeVisible();
+  await expect(page.locator('.favorites')).toHaveCount(0);
 
-  await expect(page.getByTestId('protected-content')).toBeVisible();
-  await expect(page.getByTestId('login-page')).toHaveCount(0);
+  releaseAuthRequest?.();
+
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.locator('.spinner')).toHaveCount(0);
 });
 
-test('PrivateRoute should redirect unauthorized user to login', async ({ page }) => {
-  await mountPrivateRoute(page, 'NO_AUTH');
+test('PrivateRoute renders favorites for authorized user', async ({ page }) => {
+  await page.route('**/login', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        email: 'test@example.com',
+        token: 'test-token',
+      }),
+    })
+  );
 
-  await expect(page.getByTestId('login-page')).toBeVisible();
-  await expect(page.getByTestId('protected-content')).toHaveCount(0);
-});
+  await page.route('**/offers', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    })
+  );
 
-test('PrivateRoute should render spinner when authorization status is unknown', async ({ page }) => {
-  await mountPrivateRoute(page, 'UNKNOWN');
+  await page.route('**/favorite', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([]),
+    })
+  );
 
-  await expect(
-    page.locator('#private-route-test-root .spinner')
-  ).toBeVisible();
+  await page.goto('/favorites');
 
-  await expect(page.getByTestId('protected-content')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/favorites$/);
+  await expect(page.locator('.favorites')).toBeVisible();
 });

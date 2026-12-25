@@ -5,7 +5,7 @@ import { logoutAction } from '../../store/api-actions';
 import {
   selectAuthorizationStatus,
   selectUserEmail,
-  selectFavoriteOffers,
+  selectFavoriteOffersCount
 } from '../../store/selectors';
 import { AuthorizationStatus } from '../../types/state';
 
@@ -13,7 +13,7 @@ export const Header = () => {
   const dispatch = useAppDispatch();
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
   const userEmail = useAppSelector(selectUserEmail);
-  const favoriteOffers = useAppSelector(selectFavoriteOffers);
+  const favoriteOffersCount = useAppSelector(selectFavoriteOffersCount);
 
   const handleLogout = () => {
     dispatch(logoutAction());
@@ -52,7 +52,7 @@ export const Header = () => {
                       <span className="header__user-name user__name">
                         {userEmail}
                         <span className="header__favorite-count">
-                          {favoriteOffers.length}
+                          {favoriteOffersCount}
                         </span>
                       </span>
                     </Link>
@@ -68,11 +68,12 @@ export const Header = () => {
                   </li>
                 </>
               ) : (
-                <li className="header__nav-item">
+                <li className="header__nav-item user">
                   <Link
-                    className="header__nav-link"
+                    className="header__nav-link header__nav-link--profile"
                     to={AppRoute.Login}
                   >
+                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
                     <span className="header__login">Sign in</span>
                   </Link>
                 </li>

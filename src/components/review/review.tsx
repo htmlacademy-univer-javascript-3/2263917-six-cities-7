@@ -1,3 +1,4 @@
+import { RATING_TO_PERCENT_MULTIPLIER } from '../../const/const';
 import { Review as ReviewType } from '../../types/review';
 
 type ReviewProps = {
@@ -29,7 +30,7 @@ export const Review = ({ review }: ReviewProps) => (
     <div className="reviews__info">
       <div className="reviews__rating rating">
         <div className="reviews__stars rating__stars">
-          <span style={{ width: `${(review.rating / 5) * 100}%` }} />
+          <span style={{ width: `${review.rating * RATING_TO_PERCENT_MULTIPLIER}%` }} />
           <span className="visually-hidden">Rating</span>
         </div>
       </div>

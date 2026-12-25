@@ -119,7 +119,7 @@ test('MainPage should display offers for the active city', async ({ page }) => {
 
   await expect(
     page.locator('.locations__list')
-      .getByRole('link', { name: 'Paris' })
+      .getByRole('button', { name: 'Paris' })
   ).toHaveClass(/tabs__item--active/);
 });
 
@@ -127,11 +127,11 @@ test('MainPage should update offers when the city changes', async ({ page }) => 
   await setupMainPage(page);
 
   await page.locator('.locations__list')
-    .getByRole('link', { name: 'Amsterdam' })
+    .getByRole('button', { name: 'Amsterdam' })
     .click();
 
   await expect(page.locator('.places__found'))
-    .toHaveText('1 places to stay in Amsterdam');
+    .toHaveText('1 place to stay in Amsterdam');
 
   const cards = page.locator('.cities__card');
 
@@ -143,7 +143,7 @@ test('MainPage should update offers when the city changes', async ({ page }) => 
 
   await expect(
     page.locator('.locations__list')
-      .getByRole('link', { name: 'Amsterdam' })
+      .getByRole('button', { name: 'Amsterdam' })
   ).toHaveClass(/tabs__item--active/);
 });
 
@@ -170,7 +170,7 @@ test('MainPage should display empty state when the selected city has no offers',
   await setupMainPage(page);
 
   await page.locator('.locations__list')
-    .getByRole('link', { name: 'Cologne' })
+    .getByRole('button', { name: 'Cologne' })
     .click();
 
   await expect(
@@ -181,7 +181,7 @@ test('MainPage should display empty state when the selected city has no offers',
 
   await expect(
     page.getByText(
-      'We could not find any property available at the moment in this city'
+      'We could not find any property available at the moment in Cologne'
     )
   ).toBeVisible();
 });

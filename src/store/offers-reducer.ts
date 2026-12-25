@@ -10,11 +10,14 @@ import {
   fillFavoriteOffers,
   setFavoriteOffersDataLoadingStatus,
   updateFavoriteOffer,
+  setAuthorizationStatus,
 } from './action';
 import { OffersState } from '../types/state';
+import { AuthorizationStatus } from '../types/state';
+import { DEFAULT_CITY_NAME } from '../const/const';
 
 const initialState: OffersState = {
-  activeCity: 'Paris',
+  activeCity: DEFAULT_CITY_NAME,
   offers: [],
   isOffersDataLoading: true,
   offerDetails: null,
@@ -50,12 +53,46 @@ const offersReducer = createReducer(initialState, (builder) => {
     })
     .addCase(fillFavoriteOffers, (state, action) => {
       state.favoriteOffers = action.payload;
+
+      const favoriteIds = new Set(
+        action.payload.map((offer) => offer.id)
+      );
+
+      state.offers = state.offers.map((offer) => ({
+        ...offer,
+        isFavorite: favoriteIds.has(offer.id),
+      }));
+
+      state.nearbyOffers = state.nearbyOffers.map((offer) => ({
+        ...offer,
+        isFavorite: favoriteIds.has(offer.id),
+      }));
+
+      if (state.offerDetails) {
+        state.offerDetails.isFavorite = favoriteIds.has(
+          state.offerDetails.id
+        );
+      }
     })
     .addCase(setFavoriteOffersDataLoadingStatus, (state, action) => {
       state.isFavoriteOffersDataLoading = action.payload;
     })
     .addCase(updateFavoriteOffer, (state, action) => {
       const updatedOffer = action.payload;
+
+      if (updatedOffer.isFavorite) {
+        const alreadyExists = state.favoriteOffers.some(
+          (offer) => offer.id === updatedOffer.id
+        );
+
+        if (!alreadyExists) {
+          state.favoriteOffers.push(updatedOffer);
+        }
+      } else {
+        state.favoriteOffers = state.favoriteOffers.filter(
+          (offer) => offer.id !== updatedOffer.id
+        );
+      }
 
       state.offers = state.offers.map((offer) =>
         offer.id === updatedOffer.id ? updatedOffer : offer
@@ -67,6 +104,25 @@ const offersReducer = createReducer(initialState, (builder) => {
 
       if (state.offerDetails?.id === updatedOffer.id) {
         state.offerDetails.isFavorite = updatedOffer.isFavorite;
+      }
+    })
+    .addCase(setAuthorizationStatus, (state, action) => {
+      if (action.payload === AuthorizationStatus.NoAuth) {
+        state.offers = state.offers.map((offer) => ({
+          ...offer,
+          isFavorite: false,
+        }));
+
+        state.nearbyOffers = state.nearbyOffers.map((offer) => ({
+          ...offer,
+          isFavorite: false,
+        }));
+
+        state.favoriteOffers = [];
+
+        if (state.offerDetails) {
+          state.offerDetails.isFavorite = false;
+        }
       }
     });
 });

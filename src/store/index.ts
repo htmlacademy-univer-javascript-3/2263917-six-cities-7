@@ -13,3 +13,13 @@ export const store = configureStore({
       },
     }),
 });
+
+export { reducer } from './reducer';
+export { offersReducer } from './offers-reducer';
+export { userReducer } from './user-reducer';
+export { reviewsReducer } from './reviews-reducer';
+export { serverErrorReducer, clearServerError } from './server-error-reducer';
+
+export * from './action';
+export * from './api-actions';
+export * from './selectors';

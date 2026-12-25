@@ -68,7 +68,6 @@ export const toggleFavoriteAction = createAsyncThunk<
     );
 
     dispatch(updateFavoriteOffer(data));
-    dispatch(fetchFavoriteOffersAction());
   }
 );
 
@@ -84,7 +83,6 @@ export const checkAuthAction = createAsyncThunk<void, undefined, {
 
       dispatch(setAuthorizationStatus(AuthorizationStatus.Auth));
       dispatch(setUserEmail(data.email));
-      dispatch(fetchFavoriteOffersAction());
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
@@ -115,7 +113,7 @@ export const loginAction = createAsyncThunk<void, {
     saveToken(data.token);
     dispatch(setAuthorizationStatus(AuthorizationStatus.Auth));
     dispatch(setUserEmail(data.email));
-    dispatch(fetchFavoriteOffersAction());
+    dispatch(fetchOffersAction());
   },
 );
 

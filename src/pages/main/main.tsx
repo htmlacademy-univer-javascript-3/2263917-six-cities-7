@@ -28,12 +28,13 @@ export const MainPage = () => {
   const sortedOffers = useAppSelector((state) =>
     selectSortedOffers(state, sortType)
   );
+  const isEmpty = !isOffersDataLoading && filteredOffers.length === 0;
 
   const renderCitiesContent = () => {
-    if (!isOffersDataLoading && filteredOffers.length === 0) {
+    if (isEmpty) {
       return (
         <div className="cities__places-container cities__places-container--empty container">
-          <EmptyMain />
+          <EmptyMain city={activeCity} />
           <div className="cities__right-section" />
         </div>
       );
@@ -44,7 +45,9 @@ export const MainPage = () => {
         <section className="cities__places places">
           <h2 className="visually-hidden">Places</h2>
           <b className="places__found">
-            {filteredOffers.length} places to stay in {activeCity}
+            {filteredOffers.length}{' '}
+            {filteredOffers.length === 1 ? 'place' : 'places'} to stay in{' '}
+            {activeCity}
           </b>
           <SortOptions
             activeSortType={sortType}
@@ -76,7 +79,11 @@ export const MainPage = () => {
   return (
     <div className="page page--gray page--main">
       <Header />
-      <main className="page__main page__main--index">
+      <main
+        className={`page__main page__main--index${
+          isEmpty ? ' page__main--index-empty' : ''
+        }`}
+      >
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">

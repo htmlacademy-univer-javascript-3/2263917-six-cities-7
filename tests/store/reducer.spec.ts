@@ -31,5 +31,8 @@ test('should combine all reducers into one state', async ({ page }) => {
       reviews: [],
       isReviewsDataLoading: false,
     },
+    serverError: {
+      isServerError: false,
+    },
   });
 });
