@@ -85,6 +85,7 @@ export const ReviewForm = () => {
                 id={`${value}-stars`}
                 type="radio"
                 checked={formData.rating === value}
+                disabled={isSubmitting}
                 onChange={handleRatingChange}
               />
               <label
@@ -106,6 +107,7 @@ export const ReviewForm = () => {
           name="comment"
           placeholder="Tell how was your stay, what you like and what can be improved"
           value={formData.comment}
+          disabled={isSubmitting}
           onChange={handleReviewChange}
         />
 

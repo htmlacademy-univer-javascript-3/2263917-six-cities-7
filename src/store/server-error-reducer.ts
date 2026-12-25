@@ -17,8 +17,16 @@ const serverErrorReducer = createReducer(initialState, (builder) => {
       state.isServerError = false;
     })
     .addMatcher(isRejected, (state, action) => {
+      if (
+        action.type === 'data/postReview/rejected' ||
+        action.type === 'user/login/rejected'
+      ) {
+        return;
+      }
+
       const status =
-      typeof action.payload === 'number' ? action.payload : undefined;
+        typeof action.payload === 'number' ? action.payload : undefined;
+
       const message = action.error.message ?? '';
 
       const isServerUnavailable =

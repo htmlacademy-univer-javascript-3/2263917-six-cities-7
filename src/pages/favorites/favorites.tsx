@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
 import { Offer } from '../../types/offer';
 import { OfferCard } from '../../components/offer-card/offer-card';
-import { useAppSelector } from '../../hooks';
+import { useAppDispatch, useAppSelector } from '../../hooks';
 import { selectFavoriteOffers, selectIsFavoriteOffersDataLoading, } from '../../store/selectors';
 import { Header } from '../../components/header/header';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { AppRoute } from '../../const/routes';
 import { Spinner } from '../../components/spinner/spinner';
+import { fetchFavoriteOffersAction } from '../../store/api-actions';
+
 
 export const FavoritesPage = () => {
   const favoriteOffers = useAppSelector(selectFavoriteOffers);
@@ -15,6 +17,12 @@ export const FavoritesPage = () => {
   );
   const isFavoritesEmpty =
     !isFavoriteOffersDataLoading && favoriteOffers.length === 0;
+
+  const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    dispatch(fetchFavoriteOffersAction());
+  }, [dispatch]);
 
   const offersByCity = useMemo(
     () =>

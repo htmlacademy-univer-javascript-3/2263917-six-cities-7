@@ -34,7 +34,7 @@ export const MainPage = () => {
     if (isEmpty) {
       return (
         <div className="cities__places-container cities__places-container--empty container">
-          <EmptyMain />
+          <EmptyMain city={activeCity} />
           <div className="cities__right-section" />
         </div>
       );
@@ -45,7 +45,9 @@ export const MainPage = () => {
         <section className="cities__places places">
           <h2 className="visually-hidden">Places</h2>
           <b className="places__found">
-            {filteredOffers.length} places to stay in {activeCity}
+            {filteredOffers.length}{' '}
+            {filteredOffers.length === 1 ? 'place' : 'places'} to stay in{' '}
+            {activeCity}
           </b>
           <SortOptions
             activeSortType={sortType}

@@ -34,7 +34,14 @@ const offersReducer = createReducer(initialState, (builder) => {
       state.activeCity = action.payload;
     })
     .addCase(fillOffers, (state, action) => {
-      state.offers = action.payload;
+      const favoriteIds = new Set(
+        state.favoriteOffers.map((offer) => offer.id)
+      );
+
+      state.offers = action.payload.map((offer) => ({
+        ...offer,
+        isFavorite: favoriteIds.has(offer.id),
+      }));
     })
     .addCase(setOffersDataLoadingStatus, (state, action) => {
       state.isOffersDataLoading = action.payload;
@@ -79,6 +86,20 @@ const offersReducer = createReducer(initialState, (builder) => {
     })
     .addCase(updateFavoriteOffer, (state, action) => {
       const updatedOffer = action.payload;
+
+      if (updatedOffer.isFavorite) {
+        const alreadyExists = state.favoriteOffers.some(
+          (offer) => offer.id === updatedOffer.id
+        );
+
+        if (!alreadyExists) {
+          state.favoriteOffers.push(updatedOffer);
+        }
+      } else {
+        state.favoriteOffers = state.favoriteOffers.filter(
+          (offer) => offer.id !== updatedOffer.id
+        );
+      }
 
       state.offers = state.offers.map((offer) =>
         offer.id === updatedOffer.id ? updatedOffer : offer
