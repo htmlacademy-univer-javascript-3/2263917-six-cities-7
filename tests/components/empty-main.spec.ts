@@ -26,6 +26,6 @@ test('EmptyMain should render the empty state message', async ({ page }) => {
     'No places to stay available'
   );
   await expect(emptyState.locator('.cities__status-description')).toHaveText(
-    'We could not find any property available at the moment in this city'
+    'We could not find any property available at the moment in Paris'
   );
 });
