@@ -80,6 +80,20 @@ const offersReducer = createReducer(initialState, (builder) => {
     .addCase(updateFavoriteOffer, (state, action) => {
       const updatedOffer = action.payload;
 
+      if (updatedOffer.isFavorite) {
+        const alreadyExists = state.favoriteOffers.some(
+          (offer) => offer.id === updatedOffer.id
+        );
+
+        if (!alreadyExists) {
+          state.favoriteOffers.push(updatedOffer);
+        }
+      } else {
+        state.favoriteOffers = state.favoriteOffers.filter(
+          (offer) => offer.id !== updatedOffer.id
+        );
+      }
+
       state.offers = state.offers.map((offer) =>
         offer.id === updatedOffer.id ? updatedOffer : offer
       );

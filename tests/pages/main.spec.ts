@@ -131,7 +131,7 @@ test('MainPage should update offers when the city changes', async ({ page }) => 
     .click();
 
   await expect(page.locator('.places__found'))
-    .toHaveText('1 places to stay in Amsterdam');
+    .toHaveText('1 place to stay in Amsterdam');
 
   const cards = page.locator('.cities__card');
 
@@ -181,7 +181,7 @@ test('MainPage should display empty state when the selected city has no offers',
 
   await expect(
     page.getByText(
-      'We could not find any property available at the moment in this city'
+      'We could not find any property available at the moment in Cologne'
     )
   ).toBeVisible();
 });

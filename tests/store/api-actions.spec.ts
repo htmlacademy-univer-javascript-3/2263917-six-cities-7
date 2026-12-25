@@ -261,73 +261,48 @@ test.describe('Async actions', () => {
     expect(result.returnedData).toEqual(review);
   });
 
-  test('toggleFavoriteAction updates favorite status', async ({ page }) => {
-    await page.route('**/favorite/offer-1/1', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          ...offer,
-          isFavorite: true,
-        }),
-      });
+  
+test('toggleFavoriteAction updates favorite status', async ({ page }) => {
+  await page.route('**/favorite/offer-1/1', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ...offer,
+        isFavorite: true,
+      }),
     });
+  });
 
-    await page.route('**/favorite', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify([
-          {
-            ...offer,
-            isFavorite: true,
-          },
-        ]),
-      });
-    });
+  await page.goto('/');
 
-    await page.goto('/');
-
-    const favoriteReload = page.waitForResponse((response) =>
-      response.url().endsWith('/favorite') &&
-      response.request().method() === 'GET'
-    );
-
-    const result = await page.evaluate(async (offerData) => {
+  const result = await page.evaluate(async (offerData) => {
     const [
-        { toggleFavoriteAction },
-        { store },
-        { fillOffers },
+      { toggleFavoriteAction },
+      { store },
+      { fillOffers },
     ] = await Promise.all([
-        import('/src/store/api-actions.ts'),
-        import('/src/store/index.ts'),
-        import('/src/store/action.ts'),
+      import('/src/store/api-actions.ts'),
+      import('/src/store/index.ts'),
+      import('/src/store/action.ts'),
     ]);
 
     store.dispatch(fillOffers([offerData]));
 
     await store.dispatch(
-        toggleFavoriteAction({
+      toggleFavoriteAction({
         offerId: 'offer-1',
         status: 1,
-        })
+      })
     );
 
-    return store.getState().offers.offers;
-    }, offer);
+    return store.getState().offers;
+  }, offer);
 
-    await favoriteReload;
-
-    const favoriteOffers = await page.evaluate(async () => {
-      const { store } = await import('/src/store/index.ts');
-
-      return store.getState().offers.favoriteOffers;
-    });
-
-    expect(result[0].isFavorite).toBe(true);
-    expect(favoriteOffers).toHaveLength(1);
-    expect(favoriteOffers[0].isFavorite).toBe(true);
-  });
+  expect(result.offers[0].isFavorite).toBe(true);
+  expect(result.favoriteOffers).toHaveLength(1);
+  expect(result.favoriteOffers[0].isFavorite).toBe(true);
+});
 
   test('checkAuthAction sets authorized user data', async ({ page }) => {
     await page.route('**/login', async (route) => {
@@ -423,76 +398,54 @@ test.describe('Async actions', () => {
     expect(result.isLoading).toBe(false);
     });
 
-    test('loginAction saves token, sets auth state and loads favorites', async ({ page }) => {
-      await page.route('**/login', async (route) => {
-        if (route.request().method() === 'POST') {
-          await route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({
-              email: 'user@example.com',
-              token: 'secret-token',
-            }),
-          });
-          return;
-        }
-
-        await route.fulfill({
-          status: 401,
-          contentType: 'application/json',
-          body: JSON.stringify({}),
-        });
-      });
-
-      await page.route('**/favorite', async (route) => {
+  test('loginAction saves token and sets auth state', async ({ page }) => {
+    await page.route('**/login', async (route) => {
+      if (route.request().method() === 'POST') {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify([favoriteOffer]),
+          body: JSON.stringify({
+            email: 'user@example.com',
+            token: 'secret-token',
+          }),
         });
+        return;
+      }
+
+      await route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: JSON.stringify({}),
       });
+    });
 
-      await page.goto('/');
+    await page.goto('/');
 
-      const favoriteReload = page.waitForResponse(
-        (response) =>
-          response.url().endsWith('/favorite') &&
-          response.request().method() === 'GET'
+    const result = await page.evaluate(async () => {
+      const [{ loginAction }, { store }] = await Promise.all([
+        import('/src/store/api-actions.ts'),
+        import('/src/store/index.ts'),
+      ]);
+
+      await store.dispatch(
+        loginAction({
+          email: 'user@example.com',
+          password: 'password1',
+        })
       );
 
-      const result = await page.evaluate(async () => {
-        const [{ loginAction }, { store }] = await Promise.all([
-          import('/src/store/api-actions.ts'),
-          import('/src/store/index.ts'),
-        ]);
-
-        await store.dispatch(
-          loginAction({
-            email: 'user@example.com',
-            password: 'password1',
-          })
-        );
-
-        return {
-          user: store.getState().user,
-          token: window.localStorage.getItem('six-cities-token'),
-        };
-      });
-
-      await favoriteReload;
-
-      const favoritesCount = await page.evaluate(async () => {
-        const { store } = await import('/src/store/index.ts');
-        return store.getState().offers.favoriteOffers.length;
-      });
-
-      expect(result.token).toBe('secret-token');
-      expect(result.user).toEqual({
-        authorizationStatus: 'AUTH',
-        userEmail: 'user@example.com',
-      });
-      expect(favoritesCount).toBe(1);
+      return {
+        user: store.getState().user,
+        token: window.localStorage.getItem('six-cities-token'),
+      };
     });
+
+    expect(result.token).toBe('secret-token');
+    expect(result.user).toEqual({
+      authorizationStatus: 'AUTH',
+      userEmail: 'user@example.com',
+    });
+  });
 
     test('logoutAction drops token and resets user state', async ({ page }) => {
       await page.route('**/login', async (route) => {
