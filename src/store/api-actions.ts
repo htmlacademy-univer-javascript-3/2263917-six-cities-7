@@ -113,6 +113,7 @@ export const loginAction = createAsyncThunk<void, {
     saveToken(data.token);
     dispatch(setAuthorizationStatus(AuthorizationStatus.Auth));
     dispatch(setUserEmail(data.email));
+    dispatch(fetchOffersAction());
   },
 );
 

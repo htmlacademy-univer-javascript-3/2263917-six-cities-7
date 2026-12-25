@@ -34,14 +34,7 @@ const offersReducer = createReducer(initialState, (builder) => {
       state.activeCity = action.payload;
     })
     .addCase(fillOffers, (state, action) => {
-      const favoriteIds = new Set(
-        state.favoriteOffers.map((offer) => offer.id)
-      );
-
-      state.offers = action.payload.map((offer) => ({
-        ...offer,
-        isFavorite: favoriteIds.has(offer.id),
-      }));
+      state.offers = action.payload;
     })
     .addCase(setOffersDataLoadingStatus, (state, action) => {
       state.isOffersDataLoading = action.payload;

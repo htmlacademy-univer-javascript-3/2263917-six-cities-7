@@ -42,5 +42,9 @@ export const selectSortedOffers = createSelector(
 export const selectFavoriteOffers = (state: State) =>
   state.offers.favoriteOffers;
 
+export const selectFavoriteOffersCount = (state: State) =>
+  state.offers.favoriteOffers.length ||
+  state.offers.offers.filter((offer) => offer.isFavorite).length;
+
 export const selectIsServerError = (state: State) =>
   state.serverError.isServerError;
