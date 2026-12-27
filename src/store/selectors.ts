@@ -42,9 +42,31 @@ export const selectSortedOffers = createSelector(
 export const selectFavoriteOffers = (state: State) =>
   state.offers.favoriteOffers;
 
-export const selectFavoriteOffersCount = (state: State) =>
-  state.offers.favoriteOffers.length ||
-  state.offers.offers.filter((offer) => offer.isFavorite).length;
+export const selectFavoriteOffersCount = (state: State) => {
+  const favoriteIds = new Set<string>();
+
+  state.offers.favoriteOffers.forEach((offer) => {
+    favoriteIds.add(offer.id);
+  });
+
+  state.offers.offers.forEach((offer) => {
+    if (offer.isFavorite) {
+      favoriteIds.add(offer.id);
+    }
+  });
+
+  state.offers.nearbyOffers.forEach((offer) => {
+    if (offer.isFavorite) {
+      favoriteIds.add(offer.id);
+    }
+  });
+
+  if (state.offers.offerDetails?.isFavorite) {
+    favoriteIds.add(state.offers.offerDetails.id);
+  }
+
+  return favoriteIds.size;
+};
 
 export const selectIsServerError = (state: State) =>
   state.serverError.isServerError;
